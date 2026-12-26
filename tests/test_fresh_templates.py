@@ -1,5 +1,5 @@
 # ABOUTME: Copies each template the way the README says and runs its own checks
-# ABOUTME: Needs git, pre-commit, uv, cargo and shfmt on PATH
+# ABOUTME: Needs git, jq, pre-commit, uv, cargo, cargo-audit and shfmt on PATH
 
 import json
 import os
@@ -16,9 +16,6 @@ SETUP_SCRIPT = "scripts/setup-github-protection.sh"
 SHFMT_CI_OPTIONS = ["-d", "-i", "4", "-ci", "-sr"]
 BLOCKED_TOOL = "Claude"
 ATTRIBUTION_ERROR = "Remove AI/agent attribution"
-
-# Reported on pull requests but deliberately not required for merging.
-OPTIONAL_CHECKS = {"Scan for Secrets / Scan for Secrets"}
 
 # Job names inside the reusable workflows in maxrantil/.github.
 REUSABLE_JOB_NAMES = {
@@ -158,6 +155,32 @@ def test_mentioning_guidelines_file_is_allowed(project: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.parametrize(
+    ("line", "blocked"), [("Generated with", True), ("See", False)]
+)
+def test_attribution_in_pushed_commits_is_checked(
+    project: Path, line: str, blocked: bool
+) -> None:
+    """CI has nothing staged; it passes pre-commit the range of the pull request."""
+    skip = {"SKIP": "no-ai-attribution"}
+    run_ok(project, "git", "commit", "-m", "chore: initial commit", **skip)
+    run_ok(project, "git", "switch", "-c", "feat/notes")
+    tool = BLOCKED_TOOL if blocked else "the guide"
+    (project / "NOTES.md").write_text(f"{line} {tool}\n")
+    run_ok(project, "git", "add", "-A")
+    run_ok(project, "git", "commit", "-m", "feat: add notes", **skip)
+    refs = ["--from-ref", "master", "--to-ref", "HEAD"]
+    result = run(project, "pre-commit", "run", "no-ai-attribution", *refs)
+    output = result.stdout + result.stderr
+    assert (result.returncode != 0) == blocked, output
+    assert (ATTRIBUTION_ERROR in output) == blocked, output
+
+
+def test_dated_handoff_can_be_committed(project: Path) -> None:
+    handoff = "docs/implementation/SESSION-HANDOFF-1-2026-01-01.md"
+    assert run(project, "git", "check-ignore", handoff).returncode == 1
+
+
 @pytest.mark.parametrize("template", TEMPLATES)
 def test_required_workflows_run_on_reopened_prs(template: str) -> None:
     for path in (ROOT / template / ".github/workflows").glob("*.yml"):
@@ -168,7 +191,28 @@ def test_required_workflows_run_on_reopened_prs(template: str) -> None:
 
 def test_required_checks_match_reported_checks(project: Path) -> None:
     contexts = protection_config(project)["required_status_checks"]["contexts"]
-    assert set(contexts) == reported_checks(project) - OPTIONAL_CHECKS
+    assert set(contexts) == reported_checks(project)
+
+
+def test_setup_script_api_calls(project: Path, tmp_path: Path) -> None:
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    calls = tmp_path / "calls"
+    gh = bin_dir / "gh"
+    gh.write_text(f'#!/bin/sh\necho "$*" >> "{calls}"\n')
+    gh.chmod(0o755)
+    script = f"echo y | ./{SETUP_SCRIPT} --owner example --repo repo"
+    run_ok(project, "bash", "-c", script, PATH=f"{bin_dir}:{os.environ['PATH']}")
+    made = calls.read_text().splitlines()
+    repo = "api repos/example/repo"
+    assert f"{repo}/branches/master/protection --method PUT --input -" in made
+    assert f"{repo}/vulnerability-alerts --method PUT" in made
+    assert f"{repo}/automated-security-fixes --method PUT" in made
+    permissions = [call for call in made if "actions/permissions/workflow" in call]
+    assert len(permissions) == 1
+    assert "default_workflow_permissions=read" in permissions[0]
+    assert "can_approve_pull_request_reviews=false" in permissions[0]
+    assert "security_and_analysis" not in calls.read_text()
 
 
 def test_solo_maintainer_can_merge_by_default(project: Path) -> None:
@@ -201,3 +245,24 @@ def test_rust_ci_commands_pass(tmp_path: Path) -> None:
     run_ok(project, "cargo", "test")
     doc = ["cargo", "doc", "--no-deps", "--document-private-items"]
     run_ok(project, *doc, RUSTDOCFLAGS="-D warnings")
+    run_ok(project, "cargo", "audit")
+
+
+def test_rust_ci_runs_each_command_once() -> None:
+    commands = [
+        " ".join(step["run"].split()[:2])
+        for path in (ROOT / "rust-project/.github/workflows").glob("*.yml")
+        for job in yaml.safe_load(path.read_text())["jobs"].values()
+        for step in job.get("steps", [])
+        if "run" in step
+    ]
+    assert sorted(commands) == sorted(set(commands))
+    assert "cargo install" not in commands
+
+
+@pytest.mark.parametrize(
+    "script", ["tests/validate_customization.sh", "tests/test_customization_e2e.sh"]
+)
+def test_customization_scripts_run_to_the_end(script: str) -> None:
+    output = run_ok(ROOT, f"./{script}")
+    assert re.search(r"Tests failed:\s+0", output), output
