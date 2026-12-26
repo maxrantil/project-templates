@@ -199,13 +199,14 @@ Your template includes pre-configured workflows in `.github/workflows/`. See `.g
 
 **Key workflows:**
 
-- `ci.yml` - Runs tests on every push/PR
+- `ci.yml` - Runs tests on every PR
 - `pre-commit-validation.yml` - Validates pre-commit hooks
 - `pr-title-check.yml` - Enforces conventional commit format
 - `commit-format.yml` - Validates all commit messages
 - `block-ai-attribution.yml` - Prevents AI attribution in commits
 - `verify-session-handoff.yml` - Ensures documentation exists
-- `protect-master.yml` - Blocks direct pushes to master
+- `protect-master.yml` - Flags direct pushes to master (branch protection blocks them)
+- `secret-scan.yml` - Scans the history of all branches for committed secrets
 
 ### Troubleshooting Workflows
 
@@ -289,6 +290,7 @@ After setup, verify everything is configured correctly:
 - [ ] Pre-commit hooks installed locally (`pre-commit install`; Python: `uv run pre-commit install`)
 - [ ] Test workflow passes (`git push` to feature branch)
 - [ ] Dependabot alerts enabled
+- [ ] Default workflow permissions are read-only
 - [ ] Collaborators added with appropriate permissions
 
 ---
@@ -316,6 +318,19 @@ After setup, verify everything is configured correctly:
 - Create a feature branch: `git checkout -b feat/my-feature`
 - Push the branch: `git push -u origin feat/my-feature`
 - Create a PR on GitHub
+
+### Secret Scan Blocks a PR
+
+**Problem:** `Scan for Secrets / Scan for Secrets` fails, possibly because of a commit on another branch
+
+**Solution:**
+
+1. Read the job log to find the commit and file
+2. Rotate the secret. It has already been pushed, so treat it as leaked
+3. Delete the branch that contains it, or add the finding's fingerprint to `.gitleaksignore`
+4. Re-run the job
+
+The scan catches accidents. A PR can change `.gitleaks.toml` and `.gitleaksignore`, so review those changes, and enable push protection under Settings → Security where available.
 
 ### Workflow Permissions Error
 

@@ -156,11 +156,13 @@ The `.github/workflows/validate-templates.yml` workflow runs comprehensive check
 - ✅ Reusable workflow usage verification
 - ✅ Branch reference compliance (@master)
 
-**Fresh Copy Checks** (`tests/test_fresh_templates.py`, all templates):
+**Fresh Copy and Customization Checks** (everything in `tests/`):
 
 - ✅ The documented copy command includes dotfiles
 - ✅ The first commit passes the pre-commit hooks
-- ✅ Each template's main CI commands pass (everything except `cargo audit`)
+- ✅ Each template's main CI commands pass, including `cargo audit` for Rust
+- ✅ The attribution hook and the protection script behave as documented
+- ✅ The customization scripts (`tests/*.sh`) run to the end without failures
 - ✅ Required branch protection checks match the expected check names (reusable job names are mirrored in the test)
 
 **Consistency Checks** (Python and Shell):

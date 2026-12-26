@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-26
 **Issue**: #18 - Harden protection setup and clean up template checks
+**PR**: #19 - fix: harden protection setup and clean up template checks
 **Branch**: fix/issue-18-hardening-and-cleanup
 
 ## ✅ Completed Work
@@ -15,13 +16,15 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All 83 passing locally
+**Tests**: ✅ All 99 passing locally
 **Branch**: ✅ Clean
 **CI/CD**: See the PR checks
 
 ### Agent Validation Status
 
-- Results are in the PR description
+- [x] security-validator: 4/5, code-quality-analyzer: 4/5, test-automation-qa: 4/5; no blocking issues, findings fixed
+- [ ] documentation-knowledge-manager: 4.0/5, below the 4.5 threshold; findings fixed, rescore needed before the PR is marked ready
+- Open: no test catches a two-dot instead of a three-dot range in the attribution hook
 
 ## 🚀 Next Session Priorities
 
@@ -29,7 +32,7 @@
 
 1. Merge the PR for issue #18 with the owner's approval
 2. Run `setup-github-protection.sh` on a real repository and check the resulting settings; tests only use a stand-in for `gh`
-3. Re-run the script in existing projects that should require the secret scan
+3. In existing projects, copy the new `scripts/setup-github-protection.sh`, check that `secret-scan.yml` exists and that every workflow that writes declares `permissions:`, then run the script. It replaces the list of required checks
 
 **Roadmap Context:**
 

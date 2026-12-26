@@ -19,6 +19,10 @@ This directory contains automated workflows that enforce project standards and q
 | `rust-quality.yml` | Runs clippy, fmt, audit, and doc checks | ✅ Yes | ~2min |
 | `pre-commit-validation.yml` | Runs all pre-commit hooks | ✅ Yes | ~1min |
 
+"Blocks PR?" applies once branch protection is set up with `scripts/setup-github-protection.sh`.
+
+The secret scan finds secrets that are already pushed, so rotate any secret it reports. It covers the history of all branches, so a secret on another branch can also block a PR. A PR can change the scan's own settings (`.gitleaks.toml`, `.gitleaksignore`), so review such changes.
+
 ### Push Workflows (Run on pushes to master)
 
 | Workflow | Purpose | Blocks Push? | Runtime |
@@ -99,6 +103,7 @@ Per CLAUDE.md, AI/agent attribution must NOT appear in:
 
 - ❌ Commit messages
 - ❌ PR titles/descriptions
+- ❌ Lines added to files (checked by the pre-commit hook, locally and in CI; `docs/`, `.github/` and handoff files are excluded)
 
 ### Blocked Patterns
 
