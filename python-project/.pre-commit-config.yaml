@@ -46,15 +46,18 @@ repos:
             if [ -n "$PRE_COMMIT_FROM_REF" ]; then
               RANGE="$PRE_COMMIT_FROM_REF...$PRE_COMMIT_TO_REF"
             fi
-            if git diff "$RANGE" --no-color --no-ext-diff --no-textconv --diff-filter=ACMR -- \
+            if ! DIFF=$(git diff "$RANGE" --no-color --no-ext-diff --no-textconv --diff-filter=ACMR -- \
               ":(exclude).github/" \
               ":(exclude).pre-commit-config.yaml" \
               ":(exclude).gitignore" \
               ":(exclude)docs/" \
               ":(exclude)SESSION_HANDOFF.md" \
               ":(exclude)*HANDOFF*.md" \
-              ":(exclude)*SESSION*.md" | \
-              grep -a '^+' | sed 's/CLAUDE\.md//g' | \
+              ":(exclude)*SESSION*.md"); then
+              echo "❌ ERROR: Could not read the changes to check for attribution"
+              exit 1
+            fi
+            if printf '%s\n' "$DIFF" | grep -a '^+' | sed 's/CLAUDE\.md//g' | \
               grep -aiE "(Co-authored-by|Generated with|Claude|AI-generated|Created by Claude)"; then
               echo "❌ ERROR: Remove AI/agent attribution from commits (per CLAUDE.md)"
               exit 1
