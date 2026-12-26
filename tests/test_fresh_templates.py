@@ -15,7 +15,7 @@ TEMPLATES = sorted(path.name for path in ROOT.glob("*-project"))
 SETUP_SCRIPT = "scripts/setup-github-protection.sh"
 SHFMT_CI_OPTIONS = ["-d", "-i", "4", "-ci", "-sr"]
 BLOCKED_TOOL = "Claude"
-ATTRIBUTION_ERROR = "Remove AI/agent attribution"
+ATTRIBUTION_ERROR = "AI/agent attribution"
 
 # Job names inside the reusable workflows in maxrantil/.github.
 REUSABLE_JOB_NAMES = {
@@ -68,6 +68,21 @@ def copy_template(template: str, dest: Path) -> Path:
 @pytest.fixture(params=TEMPLATES)
 def project(request: pytest.FixtureRequest, tmp_path: Path) -> Path:
     return copy_template(request.param, tmp_path / "project")
+
+
+@pytest.fixture(params=[*TEMPLATES, "."])
+def hook_project(request: pytest.FixtureRequest, tmp_path: Path) -> Path:
+    """Return a repository with each template's hooks, and with this repository's own."""
+    if request.param != ".":
+        return copy_template(request.param, tmp_path / "project")
+    dest = tmp_path / "project"
+    dest.mkdir()
+    run_ok(ROOT, "cp", ".pre-commit-config.yaml", str(dest))
+    run_ok(dest, "git", "init", "-q", "-b", "master")
+    run_ok(dest, "git", "config", "user.name", "Template Test")
+    run_ok(dest, "git", "config", "user.email", "test@example.com")
+    run_ok(dest, "git", "add", "-A")
+    return dest
 
 
 def reported_checks(project: Path) -> set[str]:
@@ -123,18 +138,18 @@ def run_attribution_hook(project: Path) -> subprocess.CompletedProcess[str]:
 
 
 @pytest.mark.parametrize("color", ["auto", "always"])
-def test_attribution_in_files_is_blocked(project: Path, color: str) -> None:
-    run_ok(project, "git", "config", "color.ui", color)
-    (project / "NOTES.md").write_text(f"Generated with {BLOCKED_TOOL}\n")
-    result = run_attribution_hook(project)
+def test_attribution_in_files_is_blocked(hook_project: Path, color: str) -> None:
+    run_ok(hook_project, "git", "config", "color.ui", color)
+    (hook_project / "NOTES.md").write_text(f"Generated with {BLOCKED_TOOL}\n")
+    result = run_attribution_hook(hook_project)
     assert result.returncode != 0
     assert ATTRIBUTION_ERROR in result.stdout + result.stderr
 
 
-def test_attribution_after_non_text_bytes_is_blocked(project: Path) -> None:
+def test_attribution_after_non_text_bytes_is_blocked(hook_project: Path) -> None:
     line = f"Generated with {BLOCKED_TOOL}\n".encode()
-    (project / "NOTES.md").write_bytes(b"caf\xe9\n" + line)
-    result = run_attribution_hook(project)
+    (hook_project / "NOTES.md").write_bytes(b"caf\xe9\n" + line)
+    result = run_attribution_hook(hook_project)
     assert ATTRIBUTION_ERROR in result.stdout + result.stderr
 
 
@@ -159,21 +174,37 @@ def test_mentioning_guidelines_file_is_allowed(project: Path) -> None:
     ("line", "blocked"), [("Generated with", True), ("See", False)]
 )
 def test_attribution_in_pushed_commits_is_checked(
-    project: Path, line: str, blocked: bool
+    hook_project: Path, line: str, blocked: bool
 ) -> None:
     """CI has nothing staged; it passes pre-commit the range of the pull request."""
     skip = {"SKIP": "no-ai-attribution"}
-    run_ok(project, "git", "commit", "-m", "chore: initial commit", **skip)
-    run_ok(project, "git", "switch", "-c", "feat/notes")
+    run_ok(hook_project, "git", "commit", "-m", "chore: initial commit", **skip)
+    run_ok(hook_project, "git", "switch", "-c", "feat/notes")
     tool = BLOCKED_TOOL if blocked else "the guide"
-    (project / "NOTES.md").write_text(f"{line} {tool}\n")
-    run_ok(project, "git", "add", "-A")
-    run_ok(project, "git", "commit", "-m", "feat: add notes", **skip)
+    (hook_project / "NOTES.md").write_text(f"{line} {tool}\n")
+    run_ok(hook_project, "git", "add", "-A")
+    run_ok(hook_project, "git", "commit", "-m", "feat: add notes", **skip)
     refs = ["--from-ref", "master", "--to-ref", "HEAD"]
-    result = run(project, "pre-commit", "run", "no-ai-attribution", *refs)
+    result = run(hook_project, "pre-commit", "run", "no-ai-attribution", *refs)
     output = result.stdout + result.stderr
     assert (result.returncode != 0) == blocked, output
     assert (ATTRIBUTION_ERROR in output) == blocked, output
+
+
+def test_attribution_hook_fails_when_changes_cannot_be_compared(
+    hook_project: Path,
+) -> None:
+    skip = {"SKIP": "no-ai-attribution"}
+    run_ok(hook_project, "git", "commit", "-m", "chore: initial commit", **skip)
+    run_ok(hook_project, "git", "switch", "--orphan", "unrelated")
+    run_ok(hook_project, "git", "restore", "-s", "master", ".pre-commit-config.yaml")
+    (hook_project / "NOTES.md").write_text(f"Generated with {BLOCKED_TOOL}\n")
+    run_ok(hook_project, "git", "add", "NOTES.md", ".pre-commit-config.yaml")
+    run_ok(hook_project, "git", "commit", "-m", "feat: unrelated", **skip)
+    refs = ["--from-ref", "master", "--to-ref", "HEAD"]
+    result = run(hook_project, "pre-commit", "run", "no-ai-attribution", *refs)
+    assert result.returncode != 0
+    assert "Could not read the changes" in result.stdout + result.stderr
 
 
 def test_dated_handoff_can_be_committed(project: Path) -> None:
@@ -194,16 +225,28 @@ def test_required_checks_match_reported_checks(project: Path) -> None:
     assert set(contexts) == reported_checks(project)
 
 
-def test_setup_script_api_calls(project: Path, tmp_path: Path) -> None:
+def run_setup_script(
+    project: Path, tmp_path: Path, failing: str = "none"
+) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+    """Run the setup script with a stub gh that rejects calls matching `failing`."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     calls = tmp_path / "calls"
     gh = bin_dir / "gh"
-    gh.write_text(f'#!/bin/sh\necho "$*" >> "{calls}"\n')
+    gh.write_text(
+        f'#!/bin/sh\necho "$*" >> "{calls}"\ncase "$*" in *{failing}*) exit 1 ;; esac\n'
+    )
     gh.chmod(0o755)
     script = f"echo y | ./{SETUP_SCRIPT} --owner example --repo repo"
-    run_ok(project, "bash", "-c", script, PATH=f"{bin_dir}:{os.environ['PATH']}")
-    made = calls.read_text().splitlines()
+    path = f"{bin_dir}:{os.environ['PATH']}"
+    result = run(project, "bash", "-c", script, PATH=path)
+    return result, calls.read_text().splitlines()
+
+
+def test_setup_script_api_calls(project: Path, tmp_path: Path) -> None:
+    result, made = run_setup_script(project, tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Setup Complete" in result.stdout
     repo = "api repos/example/repo"
     assert f"{repo}/branches/master/protection --method PUT --input -" in made
     assert f"{repo}/vulnerability-alerts --method PUT" in made
@@ -212,7 +255,29 @@ def test_setup_script_api_calls(project: Path, tmp_path: Path) -> None:
     assert len(permissions) == 1
     assert "default_workflow_permissions=read" in permissions[0]
     assert "can_approve_pull_request_reviews=false" in permissions[0]
-    assert "security_and_analysis" not in calls.read_text()
+    assert not any("security_and_analysis" in call for call in made)
+
+
+def test_setup_script_reports_failed_security_settings(
+    project: Path, tmp_path: Path
+) -> None:
+    result, made = run_setup_script(project, tmp_path, "vulnerability-alerts")
+    assert result.returncode == 1
+    assert "Setup Complete" not in result.stdout
+    assert "Not configured: Dependabot alerts" in result.stdout
+    assert any("actions/permissions/workflow" in call for call in made)
+
+
+@pytest.mark.parametrize("template", [*TEMPLATES, "."])
+def test_workflow_tools_and_tokens_are_restricted(template: str) -> None:
+    for path in (ROOT / template / ".github/workflows").glob("*.yml"):
+        text = path.read_text()
+        assert "gitleaks-version: 'latest'" not in text, path.name
+        for ref in re.findall(r"uses: taiki-e/install-action@(\S+)", text):
+            assert re.fullmatch(r"[0-9a-f]{40}", ref), path.name
+        workflow = yaml.safe_load(text)
+        for job_id, job in workflow["jobs"].items():
+            assert "permissions" in {**workflow, **job}, f"{path.name}: {job_id}"
 
 
 def test_solo_maintainer_can_merge_by_default(project: Path) -> None:
@@ -249,20 +314,24 @@ def test_rust_ci_commands_pass(tmp_path: Path) -> None:
 
 
 def test_rust_ci_runs_each_command_once() -> None:
-    commands = [
-        " ".join(step["run"].split()[:2])
+    steps = [
+        step
         for path in (ROOT / "rust-project/.github/workflows").glob("*.yml")
         for job in yaml.safe_load(path.read_text())["jobs"].values()
         for step in job.get("steps", [])
-        if "run" in step
     ]
-    assert sorted(commands) == sorted(set(commands))
-    assert "cargo install" not in commands
+    script = "\n".join(step.get("run", "") for step in steps)
+    commands = re.findall(r"\bcargo\s+(?:[-+]\S+\s+)*(\w+)", script)
+    assert sorted(commands) == ["audit", "build", "clippy", "doc", "fmt", "test"]
+    tools = [step["with"]["tool"] for step in steps if "tool" in step.get("with", {})]
+    assert tools == ["cargo-audit"]
 
 
 @pytest.mark.parametrize(
-    "script", ["tests/validate_customization.sh", "tests/test_customization_e2e.sh"]
+    ("script", "passed"),
+    [("validate_customization.sh", 29), ("test_customization_e2e.sh", 17)],
 )
-def test_customization_scripts_run_to_the_end(script: str) -> None:
-    output = run_ok(ROOT, f"./{script}")
-    assert re.search(r"Tests failed:\s+0", output), output
+def test_customization_scripts_run_to_the_end(script: str, passed: int) -> None:
+    output = run_ok(ROOT, f"./tests/{script}")
+    assert re.search(rf"Tests passed:\s+{passed}\n", output), output
+    assert re.search(r"Tests failed:\s+0\n", output), output
