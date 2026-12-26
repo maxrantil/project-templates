@@ -2,50 +2,70 @@
 
 **Date**: 2026-12-26
 **Issue**: #16 - Freshly copied templates fail their own checks
+**PR**: #17 - fix: make freshly copied templates pass their own checks
 **Branch**: fix/issue-16-fresh-template-checks
 
 ## ✅ Completed Work
 
-- Added `tests/test_fresh_templates.py`, which copies each template and runs its checks (19 of 24 tests failed before the fixes)
-- Added a `Test Fresh Template Copies` job to `validate-templates.yml`, which now also triggers on `rust-project/`, `tests/` and `README.md`
+- Added `tests/test_fresh_templates.py`, which copies each template and runs its checks, plus a `Test Fresh Template Copies` CI job
 - Python: dev dependencies moved to `[dependency-groups]` so `uv sync` installs pytest; valid placeholder email
 - Rust: placeholder test replaced with one that passes clippy
 - Shell: `setup-github-protection.sh` passes ShellCheck and shfmt (all three copies)
-- All: `pre-commit install` sets up the `commit-msg` hook; the attribution hook checks added lines only and allows links to `CLAUDE.md`
-- Branch protection: required checks use the real check names; default reviewers changed from 1 to 0
-- README copy commands include dotfiles
+- Hooks: `pre-commit install` sets up the `commit-msg` hook; the attribution hook checks added lines only and ignores the filename `CLAUDE.md`
+- Branch protection: required checks use the real check names; default approvals changed from 1 to 0
+- Title and handoff checks also run when a PR is reopened
+- Docs: copy commands include dotfiles; setup guide, template READMEs and customization guides match the new behavior
 
 ## 🎯 Current Project State
 
 **Tests**: ✅ All passing locally
-**CI/CD**: See the draft PR for issue #16
+**Branch**: ✅ Clean
+**CI/CD**: See PR #17 checks
 
 ### Agent Validation Status
 
-- [ ] Not run yet. Required before the PR is marked ready (CLAUDE.md Section 2.3)
+First round on commit a9a0ea7, no blocking code issues. Findings marked for this PR were then fixed.
+
+- [x] architecture-designer: 4/5
+- [x] security-validator: 4/5
+- [x] code-quality-analyzer: 4/5 (hook bypass with forced git color, fixed)
+- [x] test-automation-qa: 3.5/5 (three weak assertions, fixed)
+- [x] devops-deployment-agent: 4/5 (reopened PRs, fixed)
+- [ ] documentation-knowledge-manager: 3.8/5, below the 4.5 threshold; fixes made, recheck result is in PR #17
+- performance-optimizer: not run, no performance-sensitive code
 
 ## 🚀 Next Session Priorities
 
-1. Run validation and mark the PR ready
-2. In `maxrantil/.github`: pass the PR title and commit message through `env:` in `pr-title-check-reusable.yml` and `protect-master-reusable.yml` (script injection)
-3. Rust CI speed (duplicate clippy/fmt, `cargo-audit` built from source) and removal of leftover root files
+**Immediate Next Steps:**
 
-**Known gaps:**
+1. Merge PR #17
+2. Follow-up hardening in `maxrantil/.github`
+3. Rust CI speed (duplicate clippy and fmt, `cargo-audit` built from source) and removal of leftover root files
 
-- `REUSABLE_JOB_NAMES` in the new test mirrors job names in `maxrantil/.github`; update both together
-- `tests/validate_customization.sh` and `tests/test_customization_e2e.sh` exit after the first check (`((X++))` under `set -e`)
+**Roadmap Context:**
+
+- `REUSABLE_JOB_NAMES` in the test mirrors job names in `maxrantil/.github`; a weekly run that reads the real names would catch renames
+- Decide whether secret scanning should be a required check (`OPTIONAL_CHECKS` in the test)
+- `setup-github-protection.sh`: replace the Dependabot calls and reduce the Actions permissions it grants
+- The attribution hook reads staged changes, so it checks nothing in the CI pre-commit run
+- `tests/validate_customization.sh` and `tests/test_customization_e2e.sh` exit after the first check
 - `rust-project/.gitignore` excludes dated handoff files that CI accepts
-- The setup script gives Actions write access that the workflows do not need
 
 ## 📝 Startup Prompt for Next Session
 
 ```text
-Read CLAUDE.md to understand our workflow, then finish the PR for Issue #16 (fresh template copies pass their own checks).
+Read CLAUDE.md to understand our workflow, then continue from Issue #16 (PR #17, fresh template copies pass their own checks).
 
-**Immediate priority**: Run validation on the draft PR and mark it ready
-**Context**: All six broken items are fixed and covered by tests/test_fresh_templates.py
-**Reference docs**: SESSION_HANDOVER.md, Issue #16
+**Immediate priority**: Merge PR #17 if still open, then follow-up hardening in maxrantil/.github (one session)
+**Context**: Templates now pass their own checks and CI tests a fresh copy of each
+**Reference docs**: SESSION_HANDOVER.md, tests/test_fresh_templates.py, PR #17
 **Ready state**: Feature branch pushed, tests passing locally
 
-**Expected scope**: Merge the PR, then fix the script injection in maxrantil/.github
+**Expected scope**: PR #17 merged and a PR open in maxrantil/.github
 ```
+
+## 📚 Key Reference Documents
+
+- `tests/test_fresh_templates.py` - what a fresh copy must pass
+- `docs/GITHUB_SETUP.md` - branch protection and required checks
+- Issue #16 and PR #17
