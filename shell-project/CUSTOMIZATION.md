@@ -56,7 +56,7 @@ main "$@"
 
 ### 3. Customize Workflows (Optional)
 
-All workflows use reusable workflows from [maxrantil/.github](https://github.com/maxrantil/.github).
+All workflows except `ci.yml` use reusable workflows from [maxrantil/.github](https://github.com/maxrantil/.github).
 
 **File**: `.github/workflows/shell-quality.yml`
 

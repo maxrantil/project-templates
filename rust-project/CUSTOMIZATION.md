@@ -65,7 +65,7 @@ path = "src/lib.rs"
 
 ### 4. Customize Workflows (Optional)
 
-All workflows use reusable workflows from [maxrantil/.github](https://github.com/maxrantil/.github).
+All workflows except `ci.yml` and `rust-quality.yml` use reusable workflows from [maxrantil/.github](https://github.com/maxrantil/.github).
 
 **File**: `.github/workflows/ci.yml`
 
@@ -107,14 +107,14 @@ repos:
 
 **Customize Clippy lints**:
 
-Create `.clippy.toml` or add to `Cargo.toml`:
+Add to `Cargo.toml`:
 
 ```toml
-[workspace.lints.clippy]
+[lints.clippy]
 # Deny specific lints
-all = "deny"
-pedantic = "warn"
-nursery = "warn"
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
 ```
 
 ---

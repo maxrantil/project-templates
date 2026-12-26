@@ -22,7 +22,7 @@ This directory contains automated workflows that enforce project standards and q
 
 | Workflow | Purpose | Blocks Push? | Runtime |
 |----------|---------|--------------|---------|
-| `protect-master.yml` | Blocks direct pushes to master (only allows PR merges) | ✅ Yes | ~5s |
+| `protect-master.yml` | Flags direct pushes to master (only allows PR merges) | No (runs after the push; branch protection does the blocking) | ~5s |
 | `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | No (runs after the push) | ~7s |
 
 ## Conventional Commit Format
