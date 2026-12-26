@@ -14,7 +14,7 @@ This directory contains automated workflows that enforce project standards and q
 | `commit-format.yml` | Validates all commits follow conventional format | ✅ Yes | ~10s |
 | `block-ai-attribution.yml` | Detects AI/agent attribution in commits | ✅ Yes | ~10s |
 | `verify-session-handoff.yml` | Ensures session handoff documentation exists | ✅ Yes | ~8s |
-| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | ✅ Yes | ~7s |
+| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | No (reports only, not a required check) | ~7s |
 | `ci.yml` | Executes full test suite (pytest) | ✅ Yes | ~2min |
 | `pre-commit-validation.yml` | Runs all pre-commit hooks | ✅ Yes | ~45s |
 
@@ -22,18 +22,19 @@ This directory contains automated workflows that enforce project standards and q
 
 | Workflow | Purpose | Blocks Push? | Runtime |
 |----------|---------|--------------|---------|
-| `protect-master.yml` | Blocks direct pushes to master (only allows PR merges) | ✅ Yes | ~5s |
-| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | ✅ Yes | ~7s |
+| `protect-master.yml` | Flags direct pushes to master (only allows PR merges) | No (runs after the push; branch protection does the blocking) | ~5s |
+| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | No (runs after the push) | ~7s |
 
 ## Conventional Commit Format
 
 All commits and PR titles must follow the conventional commit format:
 
-```
+```text
 type(scope): description
 ```
 
-### Valid Types:
+### Valid Types
+
 - `feat`: New feature
 - `fix`: Bug fix
 - `docs`: Documentation changes
@@ -46,15 +47,18 @@ type(scope): description
 - `build`: Build system changes
 - `revert`: Revert previous commit
 
-### Scope (Optional):
+### Scope (Optional)
+
 - Lowercase letters, numbers, dashes, underscores only
 - Examples: `(api)`, `(auth)`, `(config)`
 
-### Breaking Changes:
+### Breaking Changes
+
 - Add `!` before colon: `feat(api)!: breaking change`
 
-### Examples:
-```
+### Examples
+
+```text
 ✅ feat(api): add new endpoint
 ✅ fix(auth): resolve token expiration
 ✅ docs: update installation guide
@@ -68,17 +72,20 @@ type(scope): description
 
 Per CLAUDE.md Section 5, every PR must include session handoff documentation.
 
-### Required Formats:
+### Required Formats
 
-**Option A: Living Document (Recommended)**
+#### Option A: Living Document (Recommended)
+
 - File: `SESSION_HANDOVER.md` (project root)
 - Update this file with each PR
 
-**Option B: Dated Documents**
+#### Option B: Dated Documents
+
 - File: `docs/implementation/SESSION-HANDOFF-[issue]-[date].md`
 - Create new file per issue
 
-### Required Sections:
+### Required Sections
+
 1. Completed Work summary
 2. Current Project State
 3. Agent Validation Status
@@ -88,23 +95,27 @@ Per CLAUDE.md Section 5, every PR must include session handoff documentation.
 ## AI Attribution Policy
 
 Per CLAUDE.md, AI/agent attribution must NOT appear in:
+
 - ❌ Commit messages
 - ❌ PR titles/descriptions
 
-### Blocked Patterns:
+### Blocked Patterns
+
 - `Co-authored-by: Claude <...>`
 - `Generated with Claude Code`
 - `Reviewed by [agent-name] agent`
 - References to `claude.com/claude-code`
 
-### Where Agent Work SHOULD Be Documented:
+### Where Agent Work SHOULD Be Documented
+
 - ✅ Session handoff files
 - ✅ Implementation documentation
 - ✅ PRD/PDR documents
 - ✅ Internal design docs
 
-### Human Co-authors ARE Welcome:
-```
+### Human Co-authors ARE Welcome
+
+```text
 ✅ Co-authored-by: John Doe <john@example.com>
 ✅ Co-authored-by: Jane Smith <jane@company.com>
 ```
@@ -113,18 +124,21 @@ Per CLAUDE.md, AI/agent attribution must NOT appear in:
 
 Before pushing changes, test workflows locally:
 
-### 1. Test Pre-commit Hooks:
+### 1. Test Pre-commit Hooks
+
 ```bash
-pre-commit install
-pre-commit run --all-files
+uv run pre-commit install
+uv run pre-commit run --all-files
 ```
 
-### 2. Test Python Code:
+### 2. Test Python Code
+
 ```bash
-pytest --cov
+uv run pytest --cov
 ```
 
-### 3. Test Commit Format:
+### 3. Test Commit Format
+
 ```bash
 # Your commit messages should follow: type(scope): description
 git commit -m "feat(api): add new endpoint"
@@ -132,86 +146,98 @@ git commit -m "feat(api): add new endpoint"
 
 ## Debugging Workflow Failures
 
-### View Workflow Logs:
+### View Workflow Logs
+
 1. Go to PR on GitHub
 2. Click "Checks" tab
 3. Click failed workflow
 4. Expand failed step to see logs
 
-### Common Failure Reasons:
+### Common Failure Reasons
 
 **PR Title Check Failed:**
+
 - Fix: Rename PR to follow format: `type(scope): description`
 - Example: `feat(api): add new endpoint`
 
 **Commit Format Failed:**
+
 - Fix: Amend commit message: `git commit --amend`
 - Then force push: `git push --force`
 
 **AI Attribution Detected:**
+
 - Fix: Remove attribution from commit messages
 - Use: `git rebase -i master` to edit commits
 
 **Session Handoff Missing:**
+
 - Fix: Create/update `SESSION_HANDOVER.md`
 - Include all required sections (see above)
 
 **Tests Failed:**
-- Fix: Run tests locally: `pytest`
+
+- Fix: Run tests locally: `uv run pytest`
 - Identify failing test
 - Fix code to pass test
 - Commit fix and push
 
 ## Best Practices
 
-### For Contributors:
+### For Contributors
+
 1. **Test locally first** (saves time vs waiting for CI)
 2. **Use conventional commits** from the start (avoid amending)
 3. **Create session handoff early** (don't wait until PR time)
 4. **Address workflow failures promptly** (don't let them accumulate)
 
-### For Maintainers:
+### For Maintainers
+
 1. **Keep workflows fast** (< 5 minutes total preferred)
 2. **Provide helpful error messages** (include examples)
 3. **Document policy changes** (update this README)
 
 ## Reusable Workflows
 
-Four workflows in this template use reusable workflow definitions:
+All eight workflows in this template use reusable workflow definitions:
 
-### Workflows Using Reusables:
+### Workflows Using Reusables
+
 1. **block-ai-attribution.yml** → Uses `block-ai-attribution-reusable.yml@master`
 2. **pr-title-check.yml** → Uses `pr-title-check-reusable.yml@master`
 3. **pre-commit-validation.yml** → Uses `pre-commit-check-reusable.yml@master`
 4. **protect-master.yml** → Uses `protect-master-reusable.yml@master`
+5. **commit-format.yml** → Uses `conventional-commit-check-reusable.yml@master`
+6. **verify-session-handoff.yml** → Uses `session-handoff-check-reusable.yml@master`
+7. **secret-scan.yml** → Uses `secret-scan-reusable.yml@master`
+8. **ci.yml** → Uses `python-test-reusable.yml@master`
 
-### Benefits:
+### Benefits
+
 - **Automatic Updates**: Improvements in reusable workflows propagate automatically
 - **Consistency**: Same behavior across all projects
 - **Reduced Maintenance**: Update once in `.github` repo, not in every project
 - **Smaller Templates**: 85% code reduction (400 lines → 60 lines)
 
-### Standalone Workflows:
-- **ci.yml** - Project-specific test configuration
-- **commit-format.yml** - Project-specific validation
-- **verify-session-handoff.yml** - Project-specific documentation checks
-
-### Customizing Reusable Workflows:
+### Customizing Reusable Workflows
 
 If you need to customize behavior, you have two options:
 
-**Option 1: Pass Parameters (Recommended)**
+#### Option 1: Pass Parameters (Recommended)
+
 ```yaml
 jobs:
   check-title:
     uses: maxrantil/.github/.github/workflows/pr-title-check-reusable.yml@master
     with:
-      custom-pattern: '^(feat|fix|docs).*'  # If workflow supports inputs
+      allowed-types: 'feat,fix,docs'  # Must be an input the reusable workflow defines
 ```
 
-**Option 2: Convert to Standalone**
+#### Option 2: Convert to Standalone
+
 If customization needs are significant, copy the reusable workflow content locally:
-1. View reusable workflow at: `https://github.com/maxrantil/.github/.github/workflows/[workflow-name]-reusable.yml`
+
+1. View reusable workflow at: `https://github.com/maxrantil/.github/blob/master/.github/workflows/[workflow-name]-reusable.yml`
 2. Copy content to local workflow file
 3. Customize as needed
 4. Note: You lose automatic updates
@@ -221,4 +247,3 @@ If customization needs are significant, copy the reusable workflow content local
 - [Conventional Commits Specification](https://www.conventionalcommits.org/)
 - [GitHub Actions Documentation](https://docs.github.com/en/actions)
 - [Reusable Workflows Documentation](https://github.com/maxrantil/.github)
-- [Project Guidelines: CLAUDE.md](../../CLAUDE.md)

@@ -3,7 +3,7 @@ name: Verify Session Handoff
 
 on:
   pull_request:
-    types: [opened, ready_for_review, synchronize]
+    types: [opened, ready_for_review, synchronize, reopened]
     branches:
       - master
       - main

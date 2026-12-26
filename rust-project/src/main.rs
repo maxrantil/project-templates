@@ -1,7 +1,11 @@
 // ABOUTME: Main entry point for the Rust application
 
+fn greeting() -> &'static str {
+    "Hello, world!"
+}
+
 fn main() {
-    println!("Hello, world!");
+    println!("{}", greeting());
 }
 
 #[cfg(test)]
@@ -9,8 +13,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_main() {
+    fn test_greeting() {
         // TODO: Add meaningful tests
-        assert!(true);
+        assert_eq!(greeting(), "Hello, world!");
     }
 }

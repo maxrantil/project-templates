@@ -29,7 +29,7 @@ This guide explains how to customize this template for your new shell script pro
 
 **Directory Structure**:
 
-```
+```text
 your-project/
 ├── bin/           # Executable scripts
 ├── lib/           # Library/helper scripts
@@ -56,7 +56,7 @@ main "$@"
 
 ### 3. Customize Workflows (Optional)
 
-All workflows use reusable workflows from [maxrantil/.github](https://github.com/maxrantil/.github).
+All workflows except `ci.yml` use reusable workflows from [maxrantil/.github](https://github.com/maxrantil/.github).
 
 **File**: `.github/workflows/shell-quality.yml`
 
@@ -69,7 +69,7 @@ jobs:
     with:
       shellcheck-severity: 'error'           # Change severity: error, warning, info
       shellcheck-ignore-paths: 'tests/mocks' # Ignore specific paths
-      shfmt-paths: 'bin/**/*.sh'             # Custom paths to format
+      shfmt-paths: 'bin'                     # Directories are searched recursively
 ```
 
 See [workflow documentation](https://github.com/maxrantil/.github#reusable-workflows) for all options.
@@ -118,6 +118,7 @@ shell=bash
 ### 6. Remove Template Files
 
 After customization, delete:
+
 - [ ] `CUSTOMIZATION.md` (this file)
 - [ ] `.github/workflows/README.md` (or keep as reference)
 
@@ -133,6 +134,8 @@ If you don't need a workflow, delete the file:
 # Example: Don't need AI attribution blocking
 rm .github/workflows/block-ai-attribution.yml
 ```
+
+If branch protection is already set up, also remove that workflow's check from the required list (Settings → Branches, or edit `contexts` in `scripts/setup-github-protection.sh` and rerun it with the same `--reviewers` value). Otherwise PRs wait for a check that never runs.
 
 ### Change Workflow Triggers
 
@@ -188,10 +191,10 @@ echo "✓ Workflows synced from template"
 find . -name "*.sh" -exec shellcheck {} +
 
 # Run shfmt to check formatting
-shfmt -d -i 2 -ci .
+shfmt -d -i 4 -ci -sr .
 
 # Fix formatting automatically
-shfmt -w -i 2 -ci .
+shfmt -w -i 4 -ci -sr .
 
 # Run pre-commit
 pre-commit run --all-files
@@ -209,6 +212,7 @@ gh pr create --title "test: validate workflows"
 ```
 
 Check all workflows pass:
+
 - [ ] Shell quality (ShellCheck + shfmt)
 - [ ] CI (if tests present)
 - [ ] Commit format
@@ -224,14 +228,11 @@ Check all workflows pass:
 
 ### Add Specific Shell Dialect
 
-**File**: `.github/workflows/shell-quality.yml`
+**File**: `.shellcheckrc` (create in project root)
 
-```yaml
-jobs:
-  quality:
-    uses: maxrantil/.github/.github/workflows/shell-quality-reusable.yml@master
-    with:
-      shellcheck-shell: 'bash'  # or 'sh', 'dash', 'ksh'
+```bash
+# or sh, dash, ksh
+shell=bash
 ```
 
 ### Ignore Specific ShellCheck Rules
@@ -251,7 +252,7 @@ disable=SC2154  # Variable referenced but not assigned
 ```ini
 [*.sh]
 indent_style = space
-indent_size = 2
+indent_size = 4
 end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
@@ -294,13 +295,10 @@ pre-commit run shellcheck --all-files
 
 ```bash
 # Check what shfmt would change (dry run)
-shfmt -d .
+shfmt -d -i 4 -ci -sr .
 
 # Apply formatting
-shfmt -w .
-
-# Use specific indent (e.g., 4 spaces)
-shfmt -w -i 4 .
+shfmt -w -i 4 -ci -sr .
 ```
 
 ---

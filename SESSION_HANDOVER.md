@@ -1,103 +1,71 @@
-# Session Handoff: Rust Template Implementation
+# Session Handoff: [Issue #16] - Fresh template copies pass their own checks
 
-**Date**: 2025-11-18
-**PR**: #14 - Add comprehensive Rust project template
-**Branch**: feat/rust-template
+**Date**: 2026-12-26
+**Issue**: #16 - Freshly copied templates fail their own checks
+**PR**: #17 - fix: make freshly copied templates pass their own checks
+**Branch**: fix/issue-16-fresh-template-checks
 
 ## ✅ Completed Work
 
-**Rust Template Implementation:**
-- Created complete Rust project template following Python/Shell template patterns
-- Implemented 19 new files with full directory structure
-- Created 10 GitHub Actions workflows:
-  - `ci.yml`: Cargo test, clippy, fmt, doc tests with caching
-  - `rust-quality.yml`: Comprehensive quality checks (clippy, fmt, audit, doc)
-  - 7 standard policy workflows using reusable workflows from maxrantil/.github
-  - `secret-scan.yml`: Secret detection workflow
-- Implemented pre-commit hooks for Rust:
-  - cargo fmt and clippy checks
-  - Conventional commit enforcement
-  - AI attribution blocking
-- Created comprehensive documentation:
-  - Template README with usage guide
-  - Workflow documentation (`.github/workflows/README.md`)
-  - `CUSTOMIZATION.md` guide for template personalization
-  - Updated main project README with Rust template section
-- Setup automation script: `scripts/setup-github-protection.sh`
-- Example Rust code: binary (`main.rs`), library (`lib.rs`), integration tests
-- Fixed pre-commit config to exclude template `.github/` directories
-
-**Systematic Permissions Fix (Critical Infrastructure Improvement):**
-- Discovered and fixed root cause of workflow startup_failures across all templates
-- Audited all 35 workflow files against working examples (textile-showcase, vm-infra)
-- Fixed 23 workflow files with missing permissions blocks
-- Pattern: Reusable workflows declaring permissions require callers to grant them
-- Scope: Root .github/workflows (6), python-project (6), shell-project (6), rust-project (5)
-- All CI checks now passing (10/10)
+- Added `tests/test_fresh_templates.py`, which copies each template and runs its checks, plus a `Test Fresh Template Copies` CI job
+- Python: dev dependencies moved to `[dependency-groups]` so `uv sync` installs pytest; valid placeholder email
+- Rust: placeholder test replaced with one that passes clippy
+- Shell: `setup-github-protection.sh` passes ShellCheck and shfmt (all three copies)
+- Hooks: `pre-commit install` sets up the `commit-msg` hook; the attribution hook checks added lines only and ignores the filename `CLAUDE.md`
+- Branch protection: required checks use the real check names; default approvals changed from 1 to 0
+- Title and handoff checks also run when a PR is reopened
+- Docs: copy commands include dotfiles; setup guide, template READMEs and customization guides match the new behavior
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All local pre-commit hooks passing
-**Branch**: ✅ Clean working directory, all changes committed
-**CI/CD**: ✅ ALL CHECKS PASSING (10/10)
-**PR Status**: ✅ Ready to merge (#14)
-
-### CI Status Summary
-
-All workflows passing on PR #14:
-- ✅ PR Title Check (fixed - permissions added)
-- ✅ Commit Format
-- ✅ Commit Quality
-- ✅ Block AI Attribution
-- ✅ Session Handoff
-- ✅ Pre-commit Validation
-- ✅ Secret Scan
-- ✅ Template Validation (Python, Shell, Rust consistency checks)
-
-### Commits in PR
-
-1. `68c9f9e` - feat: add comprehensive Rust project template
-2. `9ecf246` - docs: add session handoff documentation for Rust template PR
-3. `567db8a` - fix: add pull-requests read permission to pr-title-check workflows
-4. `cf12007` - fix: add required permissions to all reusable workflow callers
+**Tests**: ✅ All passing locally
+**Branch**: ✅ Clean
+**CI/CD**: See PR #17 checks
 
 ### Agent Validation Status
 
-Template creation task completed. No agent validation required for template files (pure boilerplate/scaffolding).
+First round on commit a9a0ea7, no blocking code issues. Findings marked for this PR were then fixed.
 
-Infrastructure fix (permissions) was systematic and verified against production repositories.
+- [x] architecture-designer: 4/5
+- [x] security-validator: 4/5
+- [x] code-quality-analyzer: 4/5 (hook bypass with forced git color, fixed)
+- [x] test-automation-qa: 3.5/5 (three weak assertions, fixed)
+- [x] devops-deployment-agent: 4/5 (reopened PRs, fixed)
+- [x] documentation-knowledge-manager: 4.6/5 on e0c9801 (threshold 4.5; earlier rounds 3.8, 4.2, 4.4)
+- performance-optimizer: not run, no performance-sensitive code
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
-1. **Merge PR #14** - All checks passing, ready to merge
-2. Clean up feature branch after merge
-3. Pull latest master changes
 
-**Future Enhancements:**
-- Add more language templates (Go, TypeScript, etc.)
-- Consider adding Cargo.lock handling guidance
-- Document Rust-specific best practices in template README
-- Extract any new patterns from production projects
+1. Mark PR #17 ready if it is still a draft, confirm the session handoff check passes, then merge
+2. Follow-up hardening in `maxrantil/.github`
+3. Rust CI speed (duplicate clippy and fmt, `cargo-audit` built from source) and removal of leftover root files
+
+**Roadmap Context:**
+
+- `REUSABLE_JOB_NAMES` in the test mirrors job names in `maxrantil/.github`; a weekly run that reads the real names would catch renames
+- Decide whether secret scanning should be a required check (`OPTIONAL_CHECKS` in the test)
+- `setup-github-protection.sh`: replace the Dependabot calls and reduce the Actions permissions it grants
+- The attribution hook reads staged changes, so it checks nothing in the CI pre-commit run
+- `tests/validate_customization.sh` and `tests/test_customization_e2e.sh` exit after the first check
+- `rust-project/.gitignore` excludes dated handoff files that CI accepts
 
 ## 📝 Startup Prompt for Next Session
 
-```
-Read CLAUDE.md to understand our workflow, then merge PR #14 and prepare for next features.
+```text
+Read CLAUDE.md to understand our workflow, then continue from Issue #16 (PR #17, fresh template copies pass their own checks).
 
-**Context**: Rust template complete + systematic permissions fix across all templates
-**PR**: #14 - All CI passing (10/10), ready to merge
-**Major achievement**: Fixed infrastructure-level permissions issue affecting all future PRs
-**Reference docs**: rust-project/README.md, SESSION_HANDOVER.md
-**Ready state**: Clean branch, all tests passing, ready to merge
+**Immediate priority**: Merge PR #17 if still open, then follow-up hardening in maxrantil/.github (one session)
+**Context**: Templates now pass their own checks and CI tests a fresh copy of each
+**Reference docs**: SESSION_HANDOVER.md, tests/test_fresh_templates.py, PR #17
+**Ready state**: Feature branch pushed, tests passing locally
 
-**Expected scope**: Merge PR #14, cleanup branch, ready for new template work or features.
+**Expected scope**: PR #17 merged and a PR open in maxrantil/.github
 ```
 
 ## 📚 Key Reference Documents
 
-- `rust-project/README.md` - Template usage guide
-- `rust-project/.github/workflows/README.md` - Workflow documentation
-- `rust-project/CUSTOMIZATION.md` - Template customization guide
-- `README.md` - Main project documentation (updated with Rust section)
-- PR #14 - https://github.com/maxrantil/project-templates/pull/14
+- `tests/test_fresh_templates.py` - what a fresh copy must pass
+- `docs/GITHUB_SETUP.md` - branch protection and required checks
+- Issue #16 and PR #17

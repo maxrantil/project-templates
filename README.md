@@ -5,44 +5,49 @@ Reusable project templates with CI/CD configurations, pre-commit hooks, and best
 ## Available Templates
 
 ### Python Project
+
 Complete Python project setup with:
-- GitHub Actions CI (tests, linting, type checking)
+
+- GitHub Actions CI (tests with coverage)
 - Pre-commit hooks configuration
 - pytest with coverage
 - Modern pyproject.toml configuration
 - Standard .gitignore
 
 **Usage:**
-```bash
-# Using GitHub CLI (recommended)
-gh repo create my-project --template maxrantil/project-templates --private
-cd my-project
-# Customize pyproject.toml and README.md
 
-# Or manually
-cp -r python-project/* my-new-project/
-cd my-new-project
-git init
-# Customize and commit
+```bash
+# From a clone of this repository (the trailing /. includes dotfiles)
+mkdir ../my-project
+cp -r python-project/. ../my-project/
+cd ../my-project
+git init -b master
+# Customize pyproject.toml and README.md, then commit
 ```
 
 ### Shell Project
+
 Shell script collection setup with:
+
 - GitHub Actions ShellCheck workflow
 - Pre-commit hooks with shellcheck
 - Example script template
 - Standard .gitignore
 
 **Usage:**
+
 ```bash
-cp -r shell-project/* my-scripts/
-cd my-scripts
-git init
+mkdir ../my-scripts
+cp -r shell-project/. ../my-scripts/
+cd ../my-scripts
+git init -b master
 # Add your scripts
 ```
 
 ### Rust Project
+
 Complete Rust project setup with:
+
 - GitHub Actions CI (tests, clippy, rustfmt, cargo audit)
 - Pre-commit hooks configuration
 - Cargo workspace configuration
@@ -51,29 +56,28 @@ Complete Rust project setup with:
 - Standard .gitignore
 
 **Usage:**
-```bash
-# Using GitHub CLI (recommended)
-gh repo create my-rust-project --template maxrantil/project-templates --private
-cd my-rust-project
-# Customize Cargo.toml and source files
 
-# Or manually
-cp -r rust-project/* my-rust-project/
-cd my-rust-project
-git init
+```bash
+mkdir ../my-rust-project
+cp -r rust-project/. ../my-rust-project/
+cd ../my-rust-project
+git init -b master
 # Customize Cargo.toml, src/main.rs, src/lib.rs
 ```
 
 ### Centralized Workflows
+
 All templates now use centralized reusable workflows from the [maxrantil/.github](https://github.com/maxrantil/.github) repository.
 
 **Available Reusable Workflows:**
+
 - `python-test-reusable.yml` - Python testing with UV support (default)
 - `shell-quality-reusable.yml` - ShellCheck and shfmt validation
 - `conventional-commit-check-reusable.yml` - Commit message validation
 - `session-handoff-check-reusable.yml` - Session handoff documentation verification
 
 **Benefits:**
+
 - Workflow improvements propagate instantly to all projects
 - 50-75% reduction in workflow code duplication
 - Consistent CI/CD behavior across all repositories
@@ -90,16 +94,20 @@ After copying a template:
    - Shell: Edit `README.md`
    - Rust: Edit `Cargo.toml` (name, version, description, authors)
 
-2. **Install dependencies**
-   - Python: `pip install -e ".[dev]"`
-   - Shell: `pre-commit install` (if using pre-commit)
+2. **Initialize git** (skip if already done)
+
+   ```bash
+   git init -b master
+   ```
+
+3. **Install dependencies and hooks, then commit**
+   - Python: `uv sync && uv run pre-commit install`
+   - Shell: `pre-commit install`
    - Rust: `cargo build && pre-commit install`
 
-3. **Initialize git**
    ```bash
-   git init
    git add .
-   git commit -m "Initial commit from template"
+   git commit -m "chore: initial commit from template"
    ```
 
 4. **Customize CI/CD**
@@ -131,6 +139,7 @@ All templates are automatically validated on every PR to ensure quality:
 The `.github/workflows/validate-templates.yml` workflow runs comprehensive checks:
 
 **Python Template Validation:**
+
 - ✅ YAML syntax validation (yamllint)
 - ✅ pyproject.toml syntax validation
 - ✅ Pre-commit config validation
@@ -139,6 +148,7 @@ The `.github/workflows/validate-templates.yml` workflow runs comprehensive check
 - ✅ Branch reference compliance (@master)
 
 **Shell Template Validation:**
+
 - ✅ YAML syntax validation (yamllint)
 - ✅ Pre-commit config validation
 - ✅ ShellCheck validation for scripts
@@ -146,30 +156,28 @@ The `.github/workflows/validate-templates.yml` workflow runs comprehensive check
 - ✅ Reusable workflow usage verification
 - ✅ Branch reference compliance (@master)
 
-**Rust Template Validation:**
-- ✅ YAML syntax validation (yamllint)
-- ✅ Cargo.toml syntax validation
-- ✅ Pre-commit config validation
-- ✅ ABOUTME headers in workflows
-- ✅ Reusable workflow usage verification
-- ✅ Branch reference compliance (@master)
+**Fresh Copy Checks** (`tests/test_fresh_templates.py`, all templates):
 
-**Consistency Checks:**
-- ✅ All templates have workflow documentation (README.md)
-- ✅ All templates have pre-commit configs
-- ✅ All templates have README files
-- ✅ Standard workflows present in all templates
+- ✅ The documented copy command includes dotfiles
+- ✅ The first commit passes the pre-commit hooks
+- ✅ Each template's main CI commands pass (everything except `cargo audit`)
+- ✅ Required branch protection checks match the expected check names (reusable job names are mirrored in the test)
+
+**Consistency Checks** (Python and Shell):
+
+- ✅ Workflow documentation (README.md) exists
+- ✅ Standard workflows are present
 
 ### Benefits
 
 - **Fast Feedback**: Issues caught in PR, not when using templates
 - **Quality Guarantee**: Templates always valid and production-ready
-- **Consistency**: Both templates maintain similar structure
+- **Consistency**: Templates maintain similar structure
 - **Documentation**: Validates required documentation exists
 
 ## Repository Structure
 
-```
+```text
 project-templates/
 ├── README.md                          # This file
 ├── .github/workflows/
@@ -239,6 +247,7 @@ project-templates/
 ## Next Steps
 
 **✅ Completed:**
+
 1. ✅ Python template: Full CI/CD using centralized workflows
 2. ✅ Shell template: ShellCheck + shfmt using centralized workflows
 3. ✅ Rust template: Cargo test, clippy, fmt, audit using quality workflows
@@ -246,6 +255,7 @@ project-templates/
 5. ✅ Workflow reduction: Achieved 50%+ reduction in duplicated code
 
 **Future Enhancements:**
+
 1. Add more language templates (Go, TypeScript, etc.)
 2. Create workflow templates for Docker/container workflows
 3. Add database migration workflow templates
@@ -258,6 +268,7 @@ project-templates/
 - **project-templates**: This repository (project starter templates)
 
 Each serves a distinct purpose:
+
 - dotfiles = base environment (shell, git, vim)
 - vm-infra = infrastructure provisioning (VMs, testing)
 - project-templates = project scaffolding (CI, tooling, structure)

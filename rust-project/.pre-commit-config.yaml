@@ -1,6 +1,10 @@
 # ABOUTME: Pre-commit hooks configuration for Rust projects
 # ABOUTME: Ensures code quality, formatting, and policy compliance
 
+# Lets a plain `pre-commit install` set up both hook types
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
 repos:
   # General file checks
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -38,10 +42,11 @@ repos:
         entry: bash
         language: system
         stages: [pre-commit]
+        pass_filenames: false
         args:
           - -c
           - |
-            if git diff --cached --diff-filter=ACMR -- \
+            if git diff --cached --no-color --no-ext-diff --no-textconv --diff-filter=ACMR -- \
               ":(exclude).github/" \
               ":(exclude).pre-commit-config.yaml" \
               ":(exclude).gitignore" \
@@ -49,7 +54,8 @@ repos:
               ":(exclude)SESSION_HANDOFF.md" \
               ":(exclude)*HANDOFF*.md" \
               ":(exclude)*SESSION*.md" | \
-              grep -iE "(Co-authored-by|Generated with|Claude|AI-generated|Created by Claude)"; then
+              grep -a '^+' | sed 's/CLAUDE\.md//g' | \
+              grep -aiE "(Co-authored-by|Generated with|Claude|AI-generated|Created by Claude)"; then
               echo "❌ ERROR: Remove AI/agent attribution from commits (per CLAUDE.md)"
               exit 1
             fi

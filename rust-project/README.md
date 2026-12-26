@@ -28,17 +28,18 @@ After creating your repository from this template, configure branch protection a
 ./scripts/setup-github-protection.sh --dry-run
 
 # Manual setup or customization
-# See: ../docs/GITHUB_SETUP.md
+# See: https://github.com/maxrantil/project-templates/blob/master/docs/GITHUB_SETUP.md
 ```
 
 This will configure:
+
 - Branch protection for `master` branch
-- Required PR reviews and status checks
+- Required pull requests and status checks (0 approvals by default; use `--reviewers N` for teams)
 - Repository settings (auto-delete branches, merge options)
 - Security settings (Dependabot, etc.)
 - GitHub Actions permissions
 
-For detailed documentation, see [GitHub Setup Guide](../docs/GITHUB_SETUP.md).
+For detailed documentation, see [GitHub Setup Guide](https://github.com/maxrantil/project-templates/blob/master/docs/GITHUB_SETUP.md).
 
 ## Development
 
@@ -67,7 +68,7 @@ cargo audit
 
 ## Project Structure
 
-```
+```text
 rust-project/
 ├── src/
 │   ├── main.rs        # Binary entry point
@@ -81,6 +82,7 @@ rust-project/
 ## CI/CD
 
 This template includes comprehensive GitHub Actions workflows:
+
 - Automated testing on all PRs
 - Pre-commit hook validation
 - Conventional commit enforcement
@@ -112,5 +114,3 @@ cargo build --release
 4. Run tests and quality checks
 5. Commit using conventional format
 6. Push and open a Pull Request
-
-See [CLAUDE.md](../CLAUDE.md) for detailed development workflow.

@@ -57,7 +57,7 @@ jobs:
     with:
       python-version: '3.13'           # Change Python version
       working-directory: './src'        # If tests in subdirectory
-      test-command: 'pytest -v tests/'  # Custom test command
+      test-command: 'uv run pytest -v tests/'  # Custom test command
 ```
 
 See [workflow documentation](https://github.com/maxrantil/.github#reusable-workflows) for all options.
@@ -86,16 +86,19 @@ repos:
 ### 5. Dependencies
 
 **Add dependencies**:
+
 ```bash
 uv add requests httpx
 ```
 
 **Add dev dependencies**:
+
 ```bash
 uv add --dev mypy-extensions
 ```
 
 **Update dependencies**:
+
 ```bash
 uv sync
 ```
@@ -105,6 +108,7 @@ uv sync
 ### 6. Remove Template Files
 
 After customization, delete:
+
 - [ ] `CUSTOMIZATION.md` (this file)
 - [ ] `.github/workflows/README.md` (or keep as reference)
 
@@ -120,6 +124,8 @@ If you don't need a workflow, delete the file:
 # Example: Don't need AI attribution blocking
 rm .github/workflows/block-ai-attribution.yml
 ```
+
+If branch protection is already set up, also remove that workflow's check from the required list (Settings → Branches, or edit `contexts` in `scripts/setup-github-protection.sh` and rerun it with the same `--reviewers` value). Otherwise PRs wait for a check that never runs.
 
 ### Change Workflow Triggers
 
@@ -178,7 +184,7 @@ uv sync
 uv run pytest
 
 # Run pre-commit
-pre-commit run --all-files
+uv run pre-commit run --all-files
 ```
 
 ### 2. Test Workflows
@@ -193,7 +199,8 @@ gh pr create --title "test: validate workflows"
 ```
 
 Check all workflows pass:
-- [ ] CI (pytest, ruff, mypy)
+
+- [ ] CI (pytest)
 - [ ] Commit format
 - [ ] Session handoff
 - [ ] AI attribution blocking
@@ -220,6 +227,8 @@ jobs:
       python-version: ${{ matrix.python-version }}
 ```
 
+A matrix changes the check names (for example `test (3.11) / Run Test Suite`). Update the required checks to match.
+
 ### Custom Test Command
 
 ```yaml
@@ -227,7 +236,7 @@ jobs:
   test:
     uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@master
     with:
-      test-command: 'pytest tests/ --cov=myproject --cov-report=xml'
+      test-command: 'uv run pytest tests/ --cov=myproject --cov-report=xml'
 ```
 
 ### Add Code Coverage
@@ -237,7 +246,7 @@ jobs:
 uv add --dev pytest-cov
 
 # Update test command in CI
-test-command: 'pytest --cov --cov-report=term'
+test-command: 'uv run pytest --cov --cov-report=term'
 ```
 
 ---
@@ -254,10 +263,10 @@ test-command: 'pytest --cov --cov-report=term'
 
 ```bash
 # Update hooks
-pre-commit autoupdate
+uv run pre-commit autoupdate
 
 # Run specific hook
-pre-commit run ruff --all-files
+uv run pre-commit run check-yaml --all-files
 ```
 
 ### Dependencies not installing
