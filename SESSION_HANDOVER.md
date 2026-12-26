@@ -1,103 +1,51 @@
-# Session Handoff: Rust Template Implementation
+# Session Handoff: [Issue #16] - Fresh template copies pass their own checks
 
-**Date**: 2025-11-18
-**PR**: #14 - Add comprehensive Rust project template
-**Branch**: feat/rust-template
+**Date**: 2026-12-26
+**Issue**: #16 - Freshly copied templates fail their own checks
+**Branch**: fix/issue-16-fresh-template-checks
 
 ## ✅ Completed Work
 
-**Rust Template Implementation:**
-- Created complete Rust project template following Python/Shell template patterns
-- Implemented 19 new files with full directory structure
-- Created 10 GitHub Actions workflows:
-  - `ci.yml`: Cargo test, clippy, fmt, doc tests with caching
-  - `rust-quality.yml`: Comprehensive quality checks (clippy, fmt, audit, doc)
-  - 7 standard policy workflows using reusable workflows from maxrantil/.github
-  - `secret-scan.yml`: Secret detection workflow
-- Implemented pre-commit hooks for Rust:
-  - cargo fmt and clippy checks
-  - Conventional commit enforcement
-  - AI attribution blocking
-- Created comprehensive documentation:
-  - Template README with usage guide
-  - Workflow documentation (`.github/workflows/README.md`)
-  - `CUSTOMIZATION.md` guide for template personalization
-  - Updated main project README with Rust template section
-- Setup automation script: `scripts/setup-github-protection.sh`
-- Example Rust code: binary (`main.rs`), library (`lib.rs`), integration tests
-- Fixed pre-commit config to exclude template `.github/` directories
-
-**Systematic Permissions Fix (Critical Infrastructure Improvement):**
-- Discovered and fixed root cause of workflow startup_failures across all templates
-- Audited all 35 workflow files against working examples (textile-showcase, vm-infra)
-- Fixed 23 workflow files with missing permissions blocks
-- Pattern: Reusable workflows declaring permissions require callers to grant them
-- Scope: Root .github/workflows (6), python-project (6), shell-project (6), rust-project (5)
-- All CI checks now passing (10/10)
+- Added `tests/test_fresh_templates.py`, which copies each template and runs its checks (19 of 24 tests failed before the fixes)
+- Added a `Test Fresh Template Copies` job to `validate-templates.yml`, which now also triggers on `rust-project/`, `tests/` and `README.md`
+- Python: dev dependencies moved to `[dependency-groups]` so `uv sync` installs pytest; valid placeholder email
+- Rust: placeholder test replaced with one that passes clippy
+- Shell: `setup-github-protection.sh` passes ShellCheck and shfmt (all three copies)
+- All: `pre-commit install` sets up the `commit-msg` hook; the attribution hook checks added lines only and allows links to `CLAUDE.md`
+- Branch protection: required checks use the real check names; default reviewers changed from 1 to 0
+- README copy commands include dotfiles
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All local pre-commit hooks passing
-**Branch**: ✅ Clean working directory, all changes committed
-**CI/CD**: ✅ ALL CHECKS PASSING (10/10)
-**PR Status**: ✅ Ready to merge (#14)
-
-### CI Status Summary
-
-All workflows passing on PR #14:
-- ✅ PR Title Check (fixed - permissions added)
-- ✅ Commit Format
-- ✅ Commit Quality
-- ✅ Block AI Attribution
-- ✅ Session Handoff
-- ✅ Pre-commit Validation
-- ✅ Secret Scan
-- ✅ Template Validation (Python, Shell, Rust consistency checks)
-
-### Commits in PR
-
-1. `68c9f9e` - feat: add comprehensive Rust project template
-2. `9ecf246` - docs: add session handoff documentation for Rust template PR
-3. `567db8a` - fix: add pull-requests read permission to pr-title-check workflows
-4. `cf12007` - fix: add required permissions to all reusable workflow callers
+**Tests**: ✅ All passing locally
+**CI/CD**: See the draft PR for issue #16
 
 ### Agent Validation Status
 
-Template creation task completed. No agent validation required for template files (pure boilerplate/scaffolding).
-
-Infrastructure fix (permissions) was systematic and verified against production repositories.
+- [ ] Not run yet. Required before the PR is marked ready (CLAUDE.md Section 2.3)
 
 ## 🚀 Next Session Priorities
 
-**Immediate Next Steps:**
-1. **Merge PR #14** - All checks passing, ready to merge
-2. Clean up feature branch after merge
-3. Pull latest master changes
+1. Run validation and mark the PR ready
+2. In `maxrantil/.github`: pass the PR title and commit message through `env:` in `pr-title-check-reusable.yml` and `protect-master-reusable.yml` (script injection)
+3. Rust CI speed (duplicate clippy/fmt, `cargo-audit` built from source) and removal of leftover root files
 
-**Future Enhancements:**
-- Add more language templates (Go, TypeScript, etc.)
-- Consider adding Cargo.lock handling guidance
-- Document Rust-specific best practices in template README
-- Extract any new patterns from production projects
+**Known gaps:**
+
+- `REUSABLE_JOB_NAMES` in the new test mirrors job names in `maxrantil/.github`; update both together
+- `tests/validate_customization.sh` and `tests/test_customization_e2e.sh` exit after the first check (`((X++))` under `set -e`)
+- `rust-project/.gitignore` excludes dated handoff files that CI accepts
+- The setup script gives Actions write access that the workflows do not need
 
 ## 📝 Startup Prompt for Next Session
 
+```text
+Read CLAUDE.md to understand our workflow, then finish the PR for Issue #16 (fresh template copies pass their own checks).
+
+**Immediate priority**: Run validation on the draft PR and mark it ready
+**Context**: All six broken items are fixed and covered by tests/test_fresh_templates.py
+**Reference docs**: SESSION_HANDOVER.md, Issue #16
+**Ready state**: Feature branch pushed, tests passing locally
+
+**Expected scope**: Merge the PR, then fix the script injection in maxrantil/.github
 ```
-Read CLAUDE.md to understand our workflow, then merge PR #14 and prepare for next features.
-
-**Context**: Rust template complete + systematic permissions fix across all templates
-**PR**: #14 - All CI passing (10/10), ready to merge
-**Major achievement**: Fixed infrastructure-level permissions issue affecting all future PRs
-**Reference docs**: rust-project/README.md, SESSION_HANDOVER.md
-**Ready state**: Clean branch, all tests passing, ready to merge
-
-**Expected scope**: Merge PR #14, cleanup branch, ready for new template work or features.
-```
-
-## 📚 Key Reference Documents
-
-- `rust-project/README.md` - Template usage guide
-- `rust-project/.github/workflows/README.md` - Workflow documentation
-- `rust-project/CUSTOMIZATION.md` - Template customization guide
-- `README.md` - Main project documentation (updated with Rust section)
-- PR #14 - https://github.com/maxrantil/project-templates/pull/14
