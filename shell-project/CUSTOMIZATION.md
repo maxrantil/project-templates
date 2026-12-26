@@ -135,6 +135,8 @@ If you don't need a workflow, delete the file:
 rm .github/workflows/block-ai-attribution.yml
 ```
 
+If branch protection is already set up, also remove that workflow's check from the required list (Settings → Branches, or edit `contexts` in `scripts/setup-github-protection.sh` and rerun it). Otherwise PRs wait for a check that never runs.
+
 ### Change Workflow Triggers
 
 **Example**: Only run quality checks on specific branches
@@ -253,7 +255,7 @@ disable=SC2154  # Variable referenced but not assigned
 ```ini
 [*.sh]
 indent_style = space
-indent_size = 2
+indent_size = 4
 end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true

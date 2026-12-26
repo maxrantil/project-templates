@@ -14,7 +14,7 @@ This directory contains automated workflows that enforce project standards and q
 | `commit-format.yml` | Validates all commits follow conventional format | ✅ Yes | ~10s |
 | `block-ai-attribution.yml` | Detects AI/agent attribution in commits | ✅ Yes | ~10s |
 | `verify-session-handoff.yml` | Ensures session handoff documentation exists | ✅ Yes | ~8s |
-| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | ✅ Yes | ~7s |
+| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | No (reports only, not a required check) | ~7s |
 | `ci.yml` | Executes full test suite (pytest) | ✅ Yes | ~2min |
 | `pre-commit-validation.yml` | Runs all pre-commit hooks | ✅ Yes | ~45s |
 
@@ -199,7 +199,7 @@ git commit -m "feat(api): add new endpoint"
 
 ## Reusable Workflows
 
-Four workflows in this template use reusable workflow definitions:
+All eight workflows in this template use reusable workflow definitions:
 
 ### Workflows Using Reusables
 
@@ -207,6 +207,10 @@ Four workflows in this template use reusable workflow definitions:
 2. **pr-title-check.yml** → Uses `pr-title-check-reusable.yml@master`
 3. **pre-commit-validation.yml** → Uses `pre-commit-check-reusable.yml@master`
 4. **protect-master.yml** → Uses `protect-master-reusable.yml@master`
+5. **commit-format.yml** → Uses `conventional-commit-check-reusable.yml@master`
+6. **verify-session-handoff.yml** → Uses `session-handoff-check-reusable.yml@master`
+7. **secret-scan.yml** → Uses `secret-scan-reusable.yml@master`
+8. **ci.yml** → Uses `python-test-reusable.yml@master`
 
 ### Benefits
 
@@ -214,12 +218,6 @@ Four workflows in this template use reusable workflow definitions:
 - **Consistency**: Same behavior across all projects
 - **Reduced Maintenance**: Update once in `.github` repo, not in every project
 - **Smaller Templates**: 85% code reduction (400 lines → 60 lines)
-
-### Standalone Workflows
-
-- **ci.yml** - Project-specific test configuration
-- **commit-format.yml** - Project-specific validation
-- **verify-session-handoff.yml** - Project-specific documentation checks
 
 ### Customizing Reusable Workflows
 

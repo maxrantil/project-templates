@@ -31,14 +31,14 @@ First round on commit a9a0ea7, no blocking code issues. Findings marked for this
 - [x] code-quality-analyzer: 4/5 (hook bypass with forced git color, fixed)
 - [x] test-automation-qa: 3.5/5 (three weak assertions, fixed)
 - [x] devops-deployment-agent: 4/5 (reopened PRs, fixed)
-- [ ] documentation-knowledge-manager: 3.8/5, below the 4.5 threshold; fixes made, recheck result is in PR #17
+- [ ] documentation-knowledge-manager: 3.8/5, then 4.2/5 on 58976d8 (threshold 4.5); those findings were fixed too, and the final result is in the PR #17 description
 - performance-optimizer: not run, no performance-sensitive code
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Merge PR #17
+1. Mark PR #17 ready if it is still a draft, confirm the session handoff check passes, then merge
 2. Follow-up hardening in `maxrantil/.github`
 3. Rust CI speed (duplicate clippy and fmt, `cargo-audit` built from source) and removal of leftover root files
 

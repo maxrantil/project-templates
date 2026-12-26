@@ -43,6 +43,7 @@ path = "src/lib.rs"
 ### 2. Update Source Files
 
 **Files to update**:
+
 - `src/main.rs` - Update app logic
 - `src/lib.rs` - Change `project_name` references to your library name
 - `tests/integration_test.rs` - Update `use project_name::*` to your library name
@@ -121,16 +122,19 @@ nursery = "warn"
 ### 6. Dependencies
 
 **Add dependencies**:
+
 ```bash
 cargo add serde tokio
 ```
 
 **Add dev dependencies**:
+
 ```bash
 cargo add --dev criterion
 ```
 
 **Update dependencies**:
+
 ```bash
 cargo update
 ```
@@ -140,6 +144,7 @@ cargo update
 ### 7. Remove Template Files
 
 After customization, delete:
+
 - [ ] `CUSTOMIZATION.md` (this file)
 - [ ] `.github/workflows/README.md` (or keep as reference)
 
@@ -155,6 +160,8 @@ If you don't need a workflow, delete the file:
 # Example: Don't need AI attribution blocking
 rm .github/workflows/block-ai-attribution.yml
 ```
+
+If branch protection is already set up, also remove that workflow's check from the required list (Settings → Branches, or edit `contexts` in `scripts/setup-github-protection.sh` and rerun it). Otherwise PRs wait for a check that never runs.
 
 ### Change Workflow Triggers
 
@@ -257,6 +264,7 @@ gh pr create --title "test: validate workflows"
 ```
 
 Check all workflows pass:
+
 - [ ] CI (cargo test, clippy, fmt)
 - [ ] Rust Quality (clippy, fmt, audit, doc)
 - [ ] Commit format

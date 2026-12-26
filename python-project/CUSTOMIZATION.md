@@ -125,6 +125,8 @@ If you don't need a workflow, delete the file:
 rm .github/workflows/block-ai-attribution.yml
 ```
 
+If branch protection is already set up, also remove that workflow's check from the required list (Settings → Branches, or edit `contexts` in `scripts/setup-github-protection.sh` and rerun it). Otherwise PRs wait for a check that never runs.
+
 ### Change Workflow Triggers
 
 **Example**: Only run CI on specific branches
@@ -224,6 +226,8 @@ jobs:
     with:
       python-version: ${{ matrix.python-version }}
 ```
+
+A matrix changes the check names (for example `test (3.11) / Run Test Suite`). Update the required checks to match.
 
 ### Custom Test Command
 

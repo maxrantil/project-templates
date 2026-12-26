@@ -211,29 +211,6 @@ If CI checks fail, see `.github/workflows/README.md` for debugging guides and co
 
 ---
 
-## Issue and PR Templates
-
-### Setting Up Templates
-
-Templates are already included in `.github/` directories:
-
-- `.github/ISSUE_TEMPLATE/` - Issue templates
-- `.github/PULL_REQUEST_TEMPLATE.md` - PR template
-
-### Customization
-
-Edit templates to match your project's needs:
-
-```bash
-# Python template
-vim python-project/.github/PULL_REQUEST_TEMPLATE.md
-
-# Shell template
-vim shell-project/.github/PULL_REQUEST_TEMPLATE.md
-```
-
----
-
 ## CODEOWNERS File (Optional)
 
 Create `.github/CODEOWNERS` to automatically request reviews from specific people:
@@ -290,14 +267,10 @@ git push
 
 ```bash
 # Enable vulnerability alerts
-gh api repos/:owner/:repo \
-  --method PATCH \
-  --field security_and_analysis[dependabot_alerts][enabled]=true
+gh api repos/:owner/:repo/vulnerability-alerts --method PUT
 
 # Enable automated security fixes
-gh api repos/:owner/:repo \
-  --method PATCH \
-  --field security_and_analysis[dependabot_security_updates][enabled]=true
+gh api repos/:owner/:repo/automated-security-fixes --method PUT
 ```
 
 ---
@@ -311,11 +284,10 @@ After setup, verify everything is configured correctly:
 - [ ] Pull request required before merge (approvals: 0 solo, 1 or more for teams)
 - [ ] Direct pushes to master blocked
 - [ ] GitHub Actions workflows running
-- [ ] Pre-commit hooks installed locally (`pre-commit install`)
+- [ ] Pre-commit hooks installed locally (`pre-commit install`; Python: `uv run pre-commit install`)
 - [ ] Test workflow passes (`git push` to feature branch)
 - [ ] Dependabot alerts enabled
 - [ ] Collaborators added with appropriate permissions
-- [ ] Issue/PR templates working
 
 ---
 

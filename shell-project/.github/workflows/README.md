@@ -14,8 +14,9 @@ This directory contains automated workflows that enforce project standards and q
 | `commit-format.yml` | Validates all commits follow conventional format | ✅ Yes | ~10s |
 | `block-ai-attribution.yml` | Detects AI/agent attribution in commits | ✅ Yes | ~10s |
 | `verify-session-handoff.yml` | Ensures session handoff documentation exists | ✅ Yes | ~8s |
-| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | ✅ Yes | ~7s |
+| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | No (reports only, not a required check) | ~7s |
 | `ci.yml` | Runs `validate-workflow.sh` and `example-script.sh` | ✅ Yes | ~1min |
+| `shell-quality.yml` | Runs ShellCheck and shfmt | ✅ Yes | ~1min |
 | `pre-commit-validation.yml` | Runs all pre-commit hooks | ✅ Yes | ~45s |
 
 ### Push Workflows (Run on pushes to master)
@@ -131,7 +132,7 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-### 2. Test Python Code
+### 2. Test Shell Scripts
 
 ```bash
 ./validate-workflow.sh
@@ -199,7 +200,7 @@ git commit -m "feat(api): add new endpoint"
 
 ## Reusable Workflows
 
-Four workflows in this template use reusable workflow definitions:
+Eight workflows in this template use reusable workflow definitions:
 
 ### Workflows Using Reusables
 
@@ -207,6 +208,10 @@ Four workflows in this template use reusable workflow definitions:
 2. **pr-title-check.yml** → Uses `pr-title-check-reusable.yml@master`
 3. **pre-commit-validation.yml** → Uses `pre-commit-check-reusable.yml@master`
 4. **protect-master.yml** → Uses `protect-master-reusable.yml@master`
+5. **commit-format.yml** → Uses `conventional-commit-check-reusable.yml@master`
+6. **verify-session-handoff.yml** → Uses `session-handoff-check-reusable.yml@master`
+7. **secret-scan.yml** → Uses `secret-scan-reusable.yml@master`
+8. **shell-quality.yml** → Uses `shell-quality-reusable.yml@master`
 
 ### Benefits
 
@@ -218,8 +223,6 @@ Four workflows in this template use reusable workflow definitions:
 ### Standalone Workflows
 
 - **ci.yml** - Project-specific test configuration
-- **commit-format.yml** - Project-specific validation
-- **verify-session-handoff.yml** - Project-specific documentation checks
 
 ### Customizing Reusable Workflows
 
