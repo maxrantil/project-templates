@@ -57,7 +57,7 @@ jobs:
     with:
       python-version: '3.13'           # Change Python version
       working-directory: './src'        # If tests in subdirectory
-      test-command: 'pytest -v tests/'  # Custom test command
+      test-command: 'uv run pytest -v tests/'  # Custom test command
 ```
 
 See [workflow documentation](https://github.com/maxrantil/.github#reusable-workflows) for all options.
@@ -86,16 +86,19 @@ repos:
 ### 5. Dependencies
 
 **Add dependencies**:
+
 ```bash
 uv add requests httpx
 ```
 
 **Add dev dependencies**:
+
 ```bash
 uv add --dev mypy-extensions
 ```
 
 **Update dependencies**:
+
 ```bash
 uv sync
 ```
@@ -105,6 +108,7 @@ uv sync
 ### 6. Remove Template Files
 
 After customization, delete:
+
 - [ ] `CUSTOMIZATION.md` (this file)
 - [ ] `.github/workflows/README.md` (or keep as reference)
 
@@ -178,7 +182,7 @@ uv sync
 uv run pytest
 
 # Run pre-commit
-pre-commit run --all-files
+uv run pre-commit run --all-files
 ```
 
 ### 2. Test Workflows
@@ -193,7 +197,8 @@ gh pr create --title "test: validate workflows"
 ```
 
 Check all workflows pass:
-- [ ] CI (pytest, ruff, mypy)
+
+- [ ] CI (pytest)
 - [ ] Commit format
 - [ ] Session handoff
 - [ ] AI attribution blocking
@@ -227,7 +232,7 @@ jobs:
   test:
     uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@master
     with:
-      test-command: 'pytest tests/ --cov=myproject --cov-report=xml'
+      test-command: 'uv run pytest tests/ --cov=myproject --cov-report=xml'
 ```
 
 ### Add Code Coverage
@@ -237,7 +242,7 @@ jobs:
 uv add --dev pytest-cov
 
 # Update test command in CI
-test-command: 'pytest --cov --cov-report=term'
+test-command: 'uv run pytest --cov --cov-report=term'
 ```
 
 ---
@@ -254,10 +259,10 @@ test-command: 'pytest --cov --cov-report=term'
 
 ```bash
 # Update hooks
-pre-commit autoupdate
+uv run pre-commit autoupdate
 
 # Run specific hook
-pre-commit run ruff --all-files
+uv run pre-commit run check-yaml --all-files
 ```
 
 ### Dependencies not installing

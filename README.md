@@ -8,7 +8,7 @@ Reusable project templates with CI/CD configurations, pre-commit hooks, and best
 
 Complete Python project setup with:
 
-- GitHub Actions CI (tests, linting, type checking)
+- GitHub Actions CI (tests with coverage)
 - Pre-commit hooks configuration
 - pytest with coverage
 - Modern pyproject.toml configuration
@@ -94,15 +94,18 @@ After copying a template:
    - Shell: Edit `README.md`
    - Rust: Edit `Cargo.toml` (name, version, description, authors)
 
-2. **Install dependencies**
-   - Python: `uv sync && uv run pre-commit install`
-   - Shell: `pre-commit install` (if using pre-commit)
-   - Rust: `cargo build && pre-commit install`
-
-3. **Initialize git**
+2. **Initialize git** (skip if already done)
 
    ```bash
    git init -b master
+   ```
+
+3. **Install dependencies and hooks, then commit**
+   - Python: `uv sync && uv run pre-commit install`
+   - Shell: `pre-commit install`
+   - Rust: `cargo build && pre-commit install`
+
+   ```bash
    git add .
    git commit -m "chore: initial commit from template"
    ```
@@ -153,34 +156,23 @@ The `.github/workflows/validate-templates.yml` workflow runs comprehensive check
 - ✅ Reusable workflow usage verification
 - ✅ Branch reference compliance (@master)
 
-**Rust Template Validation:**
-
-- ✅ YAML syntax validation (yamllint)
-- ✅ Cargo.toml syntax validation
-- ✅ Pre-commit config validation
-- ✅ ABOUTME headers in workflows
-- ✅ Reusable workflow usage verification
-- ✅ Branch reference compliance (@master)
-
 **Fresh Copy Checks** (`tests/test_fresh_templates.py`, all templates):
 
 - ✅ The documented copy command includes dotfiles
 - ✅ The first commit passes the pre-commit hooks
-- ✅ Each template's CI commands pass
-- ✅ Required branch protection checks match the real check names
+- ✅ Each template's main CI commands pass (everything except `cargo audit`)
+- ✅ Required branch protection checks match the expected check names (reusable job names are mirrored in the test)
 
-**Consistency Checks:**
+**Consistency Checks** (Python and Shell):
 
-- ✅ All templates have workflow documentation (README.md)
-- ✅ All templates have pre-commit configs
-- ✅ All templates have README files
-- ✅ Standard workflows present in all templates
+- ✅ Workflow documentation (README.md) exists
+- ✅ Standard workflows are present
 
 ### Benefits
 
 - **Fast Feedback**: Issues caught in PR, not when using templates
 - **Quality Guarantee**: Templates always valid and production-ready
-- **Consistency**: Both templates maintain similar structure
+- **Consistency**: Templates maintain similar structure
 - **Documentation**: Validates required documentation exists
 
 ## Repository Structure

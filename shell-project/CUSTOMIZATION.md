@@ -29,7 +29,7 @@ This guide explains how to customize this template for your new shell script pro
 
 **Directory Structure**:
 
-```
+```text
 your-project/
 ├── bin/           # Executable scripts
 ├── lib/           # Library/helper scripts
@@ -118,6 +118,7 @@ shell=bash
 ### 6. Remove Template Files
 
 After customization, delete:
+
 - [ ] `CUSTOMIZATION.md` (this file)
 - [ ] `.github/workflows/README.md` (or keep as reference)
 
@@ -188,10 +189,10 @@ echo "✓ Workflows synced from template"
 find . -name "*.sh" -exec shellcheck {} +
 
 # Run shfmt to check formatting
-shfmt -d -i 2 -ci .
+shfmt -d -i 4 -ci -sr .
 
 # Fix formatting automatically
-shfmt -w -i 2 -ci .
+shfmt -w -i 4 -ci -sr .
 
 # Run pre-commit
 pre-commit run --all-files
@@ -209,6 +210,7 @@ gh pr create --title "test: validate workflows"
 ```
 
 Check all workflows pass:
+
 - [ ] Shell quality (ShellCheck + shfmt)
 - [ ] CI (if tests present)
 - [ ] Commit format
@@ -294,13 +296,10 @@ pre-commit run shellcheck --all-files
 
 ```bash
 # Check what shfmt would change (dry run)
-shfmt -d .
+shfmt -d -i 4 -ci -sr .
 
 # Apply formatting
-shfmt -w .
-
-# Use specific indent (e.g., 4 spaces)
-shfmt -w -i 4 .
+shfmt -w -i 4 -ci -sr .
 ```
 
 ---

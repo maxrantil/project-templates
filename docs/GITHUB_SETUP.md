@@ -11,17 +11,14 @@ This guide covers the recommended GitHub repository settings for projects create
 Use the provided setup script to configure branch protection automatically:
 
 ```bash
-# From your project root (Python template)
-./scripts/setup-github-protection.sh
-
-# From your project root (Shell template)
+# From your project root (all templates)
 ./scripts/setup-github-protection.sh
 ```
 
 The script will:
 
 - Configure branch protection for `master` branch
-- Require PR reviews before merging
+- Require a pull request before merging (0 approvals by default; use `--reviewers N` for teams)
 - Require status checks to pass
 - Enable administrator enforcement
 - Set up required CI checks
@@ -75,7 +72,7 @@ Branch protection prevents direct pushes to important branches and enforces code
 # Set branch protection with required status checks (Python template names)
 gh api repos/:owner/:repo/branches/master/protection \
   --method PUT \
-  --field required_status_checks[strict]=true \
+  --field "required_status_checks[strict]=true" \
   --field "required_status_checks[contexts][]=test / Run Test Suite" \
   --field "required_status_checks[contexts][]=run-pre-commit / Run Pre-commit Hooks" \
   --field "required_status_checks[contexts][]=check-title / Validate PR Title Format" \
@@ -83,8 +80,8 @@ gh api repos/:owner/:repo/branches/master/protection \
   --field "required_status_checks[contexts][]=check-attribution / Detect AI Attribution Markers" \
   --field "required_status_checks[contexts][]=check-handoff / Check Session Handoff Documentation" \
   --field enforce_admins=true \
-  --field required_pull_request_reviews[required_approving_review_count]=0 \
-  --field required_pull_request_reviews[dismiss_stale_reviews]=true \
+  --field "required_pull_request_reviews[required_approving_review_count]=0" \
+  --field "required_pull_request_reviews[dismiss_stale_reviews]=true" \
   --field restrictions=null
 ```
 
@@ -311,7 +308,7 @@ After setup, verify everything is configured correctly:
 
 - [ ] Branch protection enabled for `master`
 - [ ] Required status checks configured
-- [ ] PR reviews required before merge
+- [ ] Pull request required before merge (approvals: 0 solo, 1 or more for teams)
 - [ ] Direct pushes to master blocked
 - [ ] GitHub Actions workflows running
 - [ ] Pre-commit hooks installed locally (`pre-commit install`)
@@ -388,6 +385,7 @@ The included `scripts/setup-github-protection.sh` script automates most of these
 
 - Python template: `python-project/scripts/setup-github-protection.sh`
 - Shell template: `shell-project/scripts/setup-github-protection.sh`
+- Rust template: `rust-project/scripts/setup-github-protection.sh`
 
 **Usage:**
 

@@ -329,7 +329,7 @@ main() {
         print_msg "$BLUE" "  2. Create a feature branch: git checkout -b feat/my-feature"
         print_msg "$BLUE" "  3. Push and create a PR to test the setup"
         echo
-        print_msg "$BLUE" "For more information, see: docs/GITHUB_SETUP.md"
+        print_msg "$BLUE" "For more information, see: https://github.com/maxrantil/project-templates/blob/master/docs/GITHUB_SETUP.md"
     fi
 }
 

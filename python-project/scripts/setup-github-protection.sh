@@ -323,11 +323,11 @@ main() {
         print_msg "$GREEN" "╚════════════════════════════════════════════╝"
         echo
         print_msg "$BLUE" "Next steps:"
-        print_msg "$BLUE" "  1. Install pre-commit hooks locally: pre-commit install"
+        print_msg "$BLUE" "  1. Install pre-commit hooks locally: uv run pre-commit install"
         print_msg "$BLUE" "  2. Create a feature branch: git checkout -b feat/my-feature"
         print_msg "$BLUE" "  3. Push and create a PR to test the setup"
         echo
-        print_msg "$BLUE" "For more information, see: docs/GITHUB_SETUP.md"
+        print_msg "$BLUE" "For more information, see: https://github.com/maxrantil/project-templates/blob/master/docs/GITHUB_SETUP.md"
     fi
 }
 
