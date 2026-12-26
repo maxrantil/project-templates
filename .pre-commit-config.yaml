@@ -106,8 +106,12 @@ repos:
             # Exclude common documentation and config files
             EXCLUDES=":(exclude).pre-commit-config.yaml :(exclude)rust-project/.github/ :(exclude)python-project/.github/ :(exclude)shell-project/.github/ :(exclude)docs/ :(exclude)SESSION*.md :(exclude)*HANDOFF*.md :(exclude)test-*.sh :(exclude)test-*.txt :(exclude)test-*.log"
 
-            # Get staged changes
-            DIFF=$(git diff --cached --diff-filter=ACMR -- $EXCLUDES | grep "^+")
+            # Get staged changes; CI has nothing staged and passes a commit range instead
+            export RANGE=--cached
+            if [ -n "$PRE_COMMIT_FROM_REF" ]; then
+                RANGE="$PRE_COMMIT_FROM_REF...$PRE_COMMIT_TO_REF"
+            fi
+            DIFF=$(git diff "$RANGE" --diff-filter=ACMR -- $EXCLUDES | grep "^+")
 
             if [ -z "$DIFF" ]; then
                 exit 0
@@ -115,11 +119,11 @@ repos:
 
             # Check with Python for advanced pattern matching with normalization
             python3 <<'PYEOF'
-            import sys, re, subprocess
+            import os, sys, re, subprocess
 
             # Get git diff output
             result = subprocess.run(
-                ['git', 'diff', '--cached', '--diff-filter=ACMR', '--',
+                ['git', 'diff', os.environ['RANGE'], '--diff-filter=ACMR', '--',
                  ':(exclude).pre-commit-config.yaml', ':(exclude)**/.pre-commit-config.yaml',
                  ':(exclude)rust-project/.github/', ':(exclude)python-project/.github/', ':(exclude)shell-project/.github/',
                  ':(exclude)docs/', ':(exclude)SESSION*.md', ':(exclude)*HANDOFF*.md',
