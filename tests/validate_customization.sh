@@ -21,10 +21,10 @@ test_check() {
 
   if eval "$command" > /dev/null 2>&1; then
     echo "✓ $name"
-    ((TESTS_PASSED++))
+    TESTS_PASSED=$((TESTS_PASSED + 1))
   else
     echo "✗ $name"
-    ((TESTS_FAILED++))
+    TESTS_FAILED=$((TESTS_FAILED + 1))
   fi
 }
 
@@ -91,8 +91,8 @@ PYTHON_CHECKLISTS=$(grep -c '\- \[ \]' python-project/CUSTOMIZATION.md || echo 0
 SHELL_CHECKLISTS=$(grep -c '\- \[ \]' shell-project/CUSTOMIZATION.md || echo 0)
 test_check "Python has checklists ($PYTHON_CHECKLISTS items)" "[[ $PYTHON_CHECKLISTS -gt 5 ]]"
 test_check "Shell has checklists ($SHELL_CHECKLISTS items)" "[[ $SHELL_CHECKLISTS -gt 5 ]]"
-test_check "Python has version footer" "grep -q 'Template Version:' python-project/CUSTOMIZATION.md"
-test_check "Shell has version footer" "grep -q 'Template Version:' shell-project/CUSTOMIZATION.md"
+test_check "Python has version footer" "grep -q 'Template Version' python-project/CUSTOMIZATION.md"
+test_check "Shell has version footer" "grep -q 'Template Version' shell-project/CUSTOMIZATION.md"
 echo
 
 # Summary

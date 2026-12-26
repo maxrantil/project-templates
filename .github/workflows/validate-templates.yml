@@ -42,13 +42,18 @@ jobs:
       - name: Install UV
         uses: astral-sh/setup-uv@v7
 
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
       - name: Install pre-commit and shfmt
         run: |
           uv tool install pre-commit
           uv tool install shfmt-py==3.7.0.1
 
       - name: Copy each template and run its checks
-        run: uvx --with pyyaml pytest -v tests/test_fresh_templates.py
+        run: uvx --with pyyaml --with pytest-xdist pytest -v -n auto tests
 
   validate-python-template:
     name: Validate Python Template
