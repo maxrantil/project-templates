@@ -220,8 +220,8 @@ project-templates/
 │   └── example-script.sh
 ├── rust-project/                      # Rust template
 │   ├── .github/workflows/
-│   │   ├── ci.yml                    # Cargo test, clippy, fmt
-│   │   ├── rust-quality.yml          # Comprehensive quality checks
+│   │   ├── ci.yml                    # Cargo build and test
+│   │   ├── rust-quality.yml          # Clippy, fmt, audit, docs
 │   │   ├── commit-format.yml         # Uses conventional-commit-check-reusable
 │   │   ├── verify-session-handoff.yml # Uses session-handoff-check-reusable
 │   │   ├── block-ai-attribution.yml

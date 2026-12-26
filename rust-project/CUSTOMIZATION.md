@@ -265,7 +265,7 @@ gh pr create --title "test: validate workflows"
 
 Check all workflows pass:
 
-- [ ] CI (cargo test, clippy, fmt)
+- [ ] CI (cargo build, cargo test)
 - [ ] Rust Quality (clippy, fmt, audit, doc)
 - [ ] Commit format
 - [ ] Session handoff

@@ -14,7 +14,7 @@ This directory contains automated workflows that enforce project standards and q
 | `commit-format.yml` | Validates all commits follow conventional format | ✅ Yes | ~10s |
 | `block-ai-attribution.yml` | Detects AI/agent attribution in commits | ✅ Yes | ~10s |
 | `verify-session-handoff.yml` | Ensures session handoff documentation exists | ✅ Yes | ~8s |
-| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | No (reports only, not a required check) | ~7s |
+| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | ✅ Yes | ~7s |
 | `ci.yml` | Executes full test suite (cargo test) | ✅ Yes | ~3min |
 | `rust-quality.yml` | Runs clippy, fmt, audit, and doc checks | ✅ Yes | ~2min |
 | `pre-commit-validation.yml` | Runs all pre-commit hooks | ✅ Yes | ~1min |
@@ -219,13 +219,10 @@ git commit -m "feat(api): add new endpoint"
 
 ### CI Workflow (`ci.yml`)
 
-Runs comprehensive test suite including:
+Builds the project and runs its tests:
 
-- **Formatting**: `cargo fmt --check`
-- **Linting**: `cargo clippy` with warnings as errors
 - **Build**: `cargo build --verbose`
-- **Tests**: `cargo test --verbose`
-- **Doc Tests**: `cargo test --doc --verbose`
+- **Tests**: `cargo test --verbose` (unit, integration and doc tests)
 
 Uses caching for faster builds (registry, git, build artifacts).
 
@@ -233,9 +230,9 @@ Uses caching for faster builds (registry, git, build artifacts).
 
 Runs additional quality checks:
 
-- **Clippy**: Separate job for linting
-- **Format**: Dedicated formatting check
-- **Audit**: Security vulnerability scanning with `cargo audit`
+- **Clippy**: `cargo clippy` with warnings as errors
+- **Format**: `cargo fmt --check`
+- **Audit**: Security vulnerability scanning with `cargo audit`, installed as a prebuilt binary
 - **Documentation**: Checks doc comments with `cargo doc`
 
 All documentation warnings are treated as errors.
