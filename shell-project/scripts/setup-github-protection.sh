@@ -15,6 +15,7 @@ DRY_RUN=false
 REQUIRED_REVIEWERS=0
 OWNER=""
 REPO=""
+FAILED_SETTINGS=()
 
 # Help message
 show_help() {
@@ -251,12 +252,12 @@ configure_security_settings() {
     # Enable Dependabot alerts
     execute_api_call "Enable Dependabot alerts" \
         api "repos/$OWNER/$REPO/vulnerability-alerts" \
-        --method PUT || true
+        --method PUT || FAILED_SETTINGS+=("Dependabot alerts")
 
     # Enable Dependabot security updates
     execute_api_call "Enable Dependabot security updates" \
         api "repos/$OWNER/$REPO/automated-security-fixes" \
-        --method PUT || true
+        --method PUT || FAILED_SETTINGS+=("Dependabot security updates")
 }
 
 # Configure Actions permissions
@@ -318,6 +319,13 @@ main() {
     if [[ "$DRY_RUN" == true ]]; then
         print_msg "$YELLOW" "✅ Dry run complete - no changes were made"
         print_msg "$YELLOW" "Run without --dry-run to apply changes"
+    elif [[ ${#FAILED_SETTINGS[@]} -gt 0 ]]; then
+        local setting
+        for setting in "${FAILED_SETTINGS[@]}"; do
+            print_msg "$RED" "❌ Not configured: $setting"
+        done
+        print_msg "$YELLOW" "Everything else was applied. See the errors above, then run this script again."
+        exit 1
     else
         print_msg "$GREEN" "╔════════════════════════════════════════════╗"
         print_msg "$GREEN" "║  ✅ Setup Complete!                        ║"
