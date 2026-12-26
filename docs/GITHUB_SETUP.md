@@ -19,6 +19,7 @@ Use the provided setup script to configure branch protection automatically:
 ```
 
 The script will:
+
 - Configure branch protection for `master` branch
 - Require PR reviews before merging
 - Require status checks to pass
@@ -43,18 +44,20 @@ Branch protection prevents direct pushes to important branches and enforces code
 
 - **Branch name pattern:** `master`
 - ✅ **Require a pull request before merging**
-  - Required approvals: `1`
+  - Required approvals: `0` when working solo, `1` or more for teams
   - ✅ Dismiss stale pull request approvals when new commits are pushed
   - ✅ Require review from Code Owners (if using CODEOWNERS)
 - ✅ **Require status checks to pass before merging**
   - ✅ Require branches to be up to date before merging
   - **Required checks:** (select all that apply to your template)
-    - `ci` (test suite)
-    - `pre-commit-validation` (pre-commit hooks)
-    - `pr-title-check` (conventional commits)
-    - `commit-format` (commit message validation)
-    - `block-ai-attribution` (no AI mentions)
-    - `verify-session-handoff` (documentation check)
+    - Python: `test / Run Test Suite`
+    - Shell: `Run Test Suite`, `quality / ShellCheck`, `quality / Shell Format Check`
+    - Rust: `Test Suite`, `Clippy (Linter)`, `Formatting Check`, `Security Audit`, `Documentation Check`
+    - All: `run-pre-commit / Run Pre-commit Hooks`
+    - All: `check-title / Validate PR Title Format`
+    - All: `check-commit-format / Check Conventional Commits`
+    - All: `check-attribution / Detect AI Attribution Markers`
+    - All: `check-handoff / Check Session Handoff Documentation`
 
 #### Advanced Protection
 
@@ -69,18 +72,18 @@ Branch protection prevents direct pushes to important branches and enforces code
 ### Using GitHub CLI
 
 ```bash
-# Set branch protection with required status checks
+# Set branch protection with required status checks (Python template names)
 gh api repos/:owner/:repo/branches/master/protection \
   --method PUT \
   --field required_status_checks[strict]=true \
-  --field required_status_checks[contexts][]=ci \
-  --field required_status_checks[contexts][]=pre-commit-validation \
-  --field required_status_checks[contexts][]=pr-title-check \
-  --field required_status_checks[contexts][]=commit-format \
-  --field required_status_checks[contexts][]=block-ai-attribution \
-  --field required_status_checks[contexts][]=verify-session-handoff \
+  --field "required_status_checks[contexts][]=test / Run Test Suite" \
+  --field "required_status_checks[contexts][]=run-pre-commit / Run Pre-commit Hooks" \
+  --field "required_status_checks[contexts][]=check-title / Validate PR Title Format" \
+  --field "required_status_checks[contexts][]=check-commit-format / Check Conventional Commits" \
+  --field "required_status_checks[contexts][]=check-attribution / Detect AI Attribution Markers" \
+  --field "required_status_checks[contexts][]=check-handoff / Check Session Handoff Documentation" \
   --field enforce_admins=true \
-  --field required_pull_request_reviews[required_approving_review_count]=1 \
+  --field required_pull_request_reviews[required_approving_review_count]=0 \
   --field required_pull_request_reviews[dismiss_stale_reviews]=true \
   --field restrictions=null
 ```
@@ -94,8 +97,11 @@ gh api repos/:owner/:repo/branches/master/protection \
 **Navigate to:** Repository → Settings → General
 
 #### Default Branch
+
 - Set default branch to `master` (REQUIRED - never use `main`)
+
 - **Important:** If your repository was created with `main` as default, rename it to `master`:
+
   ```bash
   git branch -m main master
   git push -u origin master
@@ -104,12 +110,14 @@ gh api repos/:owner/:repo/branches/master/protection \
   ```
 
 #### Pull Requests
+
 - ✅ **Allow squash merging** (keep clean history on master)
 - ✅ **Automatically delete head branches** (cleanup after merge)
 - ❌ **Allow merge commits** (optional, your preference)
 - ❌ **Allow rebase merging** (optional, your preference)
 
 #### Archives
+
 - ❌ **Do not include Git LFS objects in archives**
 
 ### Actions Settings
@@ -117,13 +125,16 @@ gh api repos/:owner/:repo/branches/master/protection \
 **Navigate to:** Repository → Settings → Actions → General
 
 #### Actions permissions
+
 - ✅ **Allow all actions and reusable workflows**
 
 #### Workflow permissions
+
 - ✅ **Read and write permissions** (required for workflows)
 - ✅ **Allow GitHub Actions to create and approve pull requests**
 
 #### Fork pull request workflows
+
 - ✅ **Require approval for first-time contributors** (security)
 
 ---
@@ -135,6 +146,7 @@ gh api repos/:owner/:repo/branches/master/protection \
 **Navigate to:** Repository → Settings → Collaborators and teams
 
 #### Recommended Roles
+
 - **Admin:** Project leads only
 - **Maintain:** Senior developers
 - **Write:** All contributing developers
@@ -187,6 +199,7 @@ gh secret set SECRET_NAME < secret-file.txt
 Your template includes pre-configured workflows in `.github/workflows/`. See `.github/workflows/README.md` for detailed documentation.
 
 **Key workflows:**
+
 - `ci.yml` - Runs tests on every push/PR
 - `pre-commit-validation.yml` - Validates pre-commit hooks
 - `pr-title-check.yml` - Enforces conventional commit format
@@ -213,6 +226,7 @@ Templates are already included in `.github/` directories:
 ### Customization
 
 Edit templates to match your project's needs:
+
 ```bash
 # Python template
 vim python-project/.github/PULL_REQUEST_TEMPLATE.md
@@ -227,7 +241,7 @@ vim shell-project/.github/PULL_REQUEST_TEMPLATE.md
 
 Create `.github/CODEOWNERS` to automatically request reviews from specific people:
 
-```
+```text
 # Global owners
 * @your-username
 
@@ -262,14 +276,17 @@ git push
 **Navigate to:** Repository → Settings → Security
 
 #### Dependabot
+
 - ✅ **Enable Dependabot alerts**
 - ✅ **Enable Dependabot security updates**
 - ✅ **Enable Dependabot version updates** (optional)
 
 #### Code scanning
+
 - ✅ **Enable CodeQL analysis** (for supported languages)
 
 #### Secret scanning
+
 - ✅ **Enable secret scanning** (automatically enabled for public repos)
 
 ### Using GitHub CLI
@@ -312,6 +329,7 @@ After setup, verify everything is configured correctly:
 **Problem:** Required status checks not showing in branch protection
 
 **Solution:**
+
 1. Push a commit to trigger workflows
 2. Wait for workflows to complete at least once
 3. Return to branch protection settings
@@ -322,6 +340,7 @@ After setup, verify everything is configured correctly:
 **Problem:** `remote: error: GH006: Protected branch update failed`
 
 **Solution:**
+
 - This is expected! Branch protection is working.
 - Create a feature branch: `git checkout -b feat/my-feature`
 - Push the branch: `git push -u origin feat/my-feature`
@@ -332,6 +351,7 @@ After setup, verify everything is configured correctly:
 **Problem:** Workflows fail with permission errors
 
 **Solution:**
+
 1. Navigate to Settings → Actions → General → Workflow permissions
 2. Select "Read and write permissions"
 3. Save changes
@@ -342,6 +362,7 @@ After setup, verify everything is configured correctly:
 **Problem:** Commits blocked by pre-commit hooks
 
 **Solution:**
+
 - This is expected! Hooks enforce code quality.
 - Fix the issues reported by hooks
 - Commit again
@@ -364,10 +385,12 @@ After setup, verify everything is configured correctly:
 The included `scripts/setup-github-protection.sh` script automates most of these settings. For details on what the script does and how to customize it, see the script itself or the sections above.
 
 **Script location:**
+
 - Python template: `python-project/scripts/setup-github-protection.sh`
 - Shell template: `shell-project/scripts/setup-github-protection.sh`
 
 **Usage:**
+
 ```bash
 ./scripts/setup-github-protection.sh [options]
 
@@ -376,5 +399,5 @@ Options:
   --dry-run           Show what would be done without making changes
   --owner OWNER       Repository owner (default: auto-detect)
   --repo REPO         Repository name (default: auto-detect)
-  --reviewers N       Required PR reviewers (default: 1)
+  --reviewers N       Required PR reviewers (default: 0)
 ```

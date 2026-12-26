@@ -12,7 +12,7 @@ NC='\033[0m' # No Color
 
 # Default values
 DRY_RUN=false
-REQUIRED_REVIEWERS=1
+REQUIRED_REVIEWERS=0
 OWNER=""
 REPO=""
 
@@ -28,7 +28,7 @@ OPTIONS:
     -d, --dry-run           Show what would be done without making changes
     -o, --owner OWNER       Repository owner (default: auto-detect from git remote)
     -r, --repo REPO         Repository name (default: auto-detect from git remote)
-    -n, --reviewers N       Required PR reviewers (default: 1)
+    -n, --reviewers N       Required PR reviewers (default: 0, so solo maintainers can merge)
 
 EXAMPLES:
     ${0##*/}                              # Auto-detect repo and configure
@@ -48,23 +48,23 @@ EOF
 parse_args() {
     while [[ $# -gt 0 ]]; do
         case $1 in
-            -h|--help)
+            -h | --help)
                 show_help
                 exit 0
                 ;;
-            -d|--dry-run)
+            -d | --dry-run)
                 DRY_RUN=true
                 shift
                 ;;
-            -o|--owner)
+            -o | --owner)
                 OWNER="$2"
                 shift 2
                 ;;
-            -r|--repo)
+            -r | --repo)
                 REPO="$2"
                 shift 2
                 ;;
-            -n|--reviewers)
+            -n | --reviewers)
                 REQUIRED_REVIEWERS="$2"
                 shift 2
                 ;;
@@ -112,7 +112,7 @@ detect_repo() {
 
         # Get remote URL
         local remote_url
-        remote_url=$(git config --get remote.origin.url 2>/dev/null || true)
+        remote_url=$(git config --get remote.origin.url 2> /dev/null || true)
 
         if [[ -z "$remote_url" ]]; then
             print_msg "$RED" "❌ Could not detect git remote"
@@ -174,17 +174,20 @@ configure_branch_protection() {
 
     # Build the protection configuration
     local protection_config
-    protection_config=$(cat <<EOF
+    protection_config=$(
+        cat << EOF
 {
   "required_status_checks": {
     "strict": true,
     "contexts": [
-      "ci",
-      "pre-commit-validation",
-      "pr-title-check",
-      "commit-format",
-      "block-ai-attribution",
-      "verify-session-handoff"
+      "Run Test Suite",
+      "quality / ShellCheck",
+      "quality / Shell Format Check",
+      "run-pre-commit / Run Pre-commit Hooks",
+      "check-title / Validate PR Title Format",
+      "check-commit-format / Check Conventional Commits",
+      "check-attribution / Detect AI Attribution Markers",
+      "check-handoff / Check Session Handoff Documentation"
     ]
   },
   "enforce_admins": true,
@@ -198,7 +201,7 @@ configure_branch_protection() {
   "allow_deletions": false
 }
 EOF
-)
+    )
 
     if [[ "$DRY_RUN" == true ]]; then
         print_msg "$YELLOW" "  [DRY RUN] Would configure branch protection:"
@@ -248,13 +251,13 @@ configure_security_settings() {
     execute_api_call "Enable Dependabot alerts" \
         api "repos/$OWNER/$REPO" \
         --method PATCH \
-        --field security_and_analysis[dependabot_alerts][enabled]=true || true
+        --field "security_and_analysis[dependabot_alerts][enabled]=true" || true
 
     # Enable Dependabot security updates
     execute_api_call "Enable Dependabot security updates" \
         api "repos/$OWNER/$REPO" \
         --method PATCH \
-        --field security_and_analysis[dependabot_security_updates][enabled]=true || true
+        --field "security_and_analysis[dependabot_security_updates][enabled]=true" || true
 }
 
 # Configure Actions permissions
