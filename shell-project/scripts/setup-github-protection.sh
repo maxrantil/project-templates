@@ -187,7 +187,8 @@ configure_branch_protection() {
       "check-title / Validate PR Title Format",
       "check-commit-format / Check Conventional Commits",
       "check-attribution / Detect AI Attribution Markers",
-      "check-handoff / Check Session Handoff Documentation"
+      "check-handoff / Check Session Handoff Documentation",
+      "Scan for Secrets / Scan for Secrets"
     ]
   },
   "enforce_admins": true,
@@ -249,27 +250,25 @@ configure_security_settings() {
 
     # Enable Dependabot alerts
     execute_api_call "Enable Dependabot alerts" \
-        api "repos/$OWNER/$REPO" \
-        --method PATCH \
-        --field "security_and_analysis[dependabot_alerts][enabled]=true" || true
+        api "repos/$OWNER/$REPO/vulnerability-alerts" \
+        --method PUT || true
 
     # Enable Dependabot security updates
     execute_api_call "Enable Dependabot security updates" \
-        api "repos/$OWNER/$REPO" \
-        --method PATCH \
-        --field "security_and_analysis[dependabot_security_updates][enabled]=true" || true
+        api "repos/$OWNER/$REPO/automated-security-fixes" \
+        --method PUT || true
 }
 
 # Configure Actions permissions
 configure_actions_permissions() {
     print_msg "$BLUE" "🎬 Configuring GitHub Actions permissions..."
 
-    # Set workflow permissions to read/write
-    execute_api_call "Set Actions permissions to read/write" \
+    # Read-only by default; a workflow that needs more requests it with `permissions:`
+    execute_api_call "Set Actions permissions to read-only" \
         api "repos/$OWNER/$REPO/actions/permissions/workflow" \
         --method PUT \
-        --field default_workflow_permissions=write \
-        --field can_approve_pull_request_reviews=true
+        --field default_workflow_permissions=read \
+        --field can_approve_pull_request_reviews=false
 }
 
 # Main execution

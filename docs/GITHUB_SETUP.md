@@ -55,6 +55,7 @@ Branch protection prevents direct pushes to important branches and enforces code
     - All: `check-commit-format / Check Conventional Commits`
     - All: `check-attribution / Detect AI Attribution Markers`
     - All: `check-handoff / Check Session Handoff Documentation`
+    - All: `Scan for Secrets / Scan for Secrets`
 
 #### Advanced Protection
 
@@ -79,6 +80,7 @@ gh api repos/:owner/:repo/branches/master/protection \
   --field "required_status_checks[contexts][]=check-commit-format / Check Conventional Commits" \
   --field "required_status_checks[contexts][]=check-attribution / Detect AI Attribution Markers" \
   --field "required_status_checks[contexts][]=check-handoff / Check Session Handoff Documentation" \
+  --field "required_status_checks[contexts][]=Scan for Secrets / Scan for Secrets" \
   --field enforce_admins=true \
   --field "required_pull_request_reviews[required_approving_review_count]=0" \
   --field "required_pull_request_reviews[dismiss_stale_reviews]=true" \
@@ -127,8 +129,8 @@ gh api repos/:owner/:repo/branches/master/protection \
 
 #### Workflow permissions
 
-- ✅ **Read and write permissions** (required for workflows)
-- ✅ **Allow GitHub Actions to create and approve pull requests**
+- ✅ **Read repository contents and packages permissions** (workflows that need more request it with `permissions:`)
+- ❌ **Allow GitHub Actions to create and approve pull requests**
 
 #### Fork pull request workflows
 
@@ -321,10 +323,9 @@ After setup, verify everything is configured correctly:
 
 **Solution:**
 
-1. Navigate to Settings → Actions → General → Workflow permissions
-2. Select "Read and write permissions"
-3. Save changes
-4. Re-run failed workflow
+1. Find the permission the failed step needs, for example `pull-requests: write` to post a comment
+2. Grant only that permission with `permissions:` on the job in the workflow file. A job that calls a reusable workflow must grant everything that workflow requests
+3. Commit the change and re-run the workflow
 
 ### Pre-commit Hooks Failing
 

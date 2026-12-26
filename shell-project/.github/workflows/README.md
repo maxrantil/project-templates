@@ -14,7 +14,7 @@ This directory contains automated workflows that enforce project standards and q
 | `commit-format.yml` | Validates all commits follow conventional format | ✅ Yes | ~10s |
 | `block-ai-attribution.yml` | Detects AI/agent attribution in commits | ✅ Yes | ~10s |
 | `verify-session-handoff.yml` | Ensures session handoff documentation exists | ✅ Yes | ~8s |
-| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | No (reports only, not a required check) | ~7s |
+| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | ✅ Yes | ~7s |
 | `ci.yml` | Runs `validate-workflow.sh` and `example-script.sh` | ✅ Yes | ~1min |
 | `shell-quality.yml` | Runs ShellCheck and shfmt | ✅ Yes | ~1min |
 | `pre-commit-validation.yml` | Runs all pre-commit hooks | ✅ Yes | ~45s |
