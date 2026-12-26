@@ -5,7 +5,7 @@ PROJECT_DESCRIPTION
 ## Installation
 
 ```bash
-pip install -e ".[dev]"
+uv sync
 ```
 
 ## GitHub Setup
@@ -24,6 +24,7 @@ After creating your repository from this template, configure branch protection a
 ```
 
 This will configure:
+
 - Branch protection for `master` branch
 - Required PR reviews and status checks
 - Repository settings (auto-delete branches, merge options)
@@ -39,15 +40,16 @@ For detailed documentation, see [GitHub Setup Guide](../docs/GITHUB_SETUP.md).
 pre-commit install
 
 # Run tests
-pytest
+uv run pytest
 
 # Run with coverage
-pytest --cov
+uv run pytest --cov
 ```
 
 ## CI/CD
 
 This template includes comprehensive GitHub Actions workflows:
+
 - Automated testing on all PRs
 - Pre-commit hook validation
 - Conventional commit enforcement

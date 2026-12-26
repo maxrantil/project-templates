@@ -15,5 +15,5 @@ jobs:
     with:
       python-version: '3.11'  # TODO: Customize Python version
       # Default: uv sync (per CLAUDE.md UV mandate)
-      # If using pip instead: install-command: 'pip install -e ".[dev]"'
+      # If using pip (25.1+) instead: install-command: 'pip install -e . --group dev'
       # If using pytest without uv: test-command: 'pytest --cov --cov-report=term-missing'

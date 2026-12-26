@@ -10,7 +10,7 @@ name = "PROJECT_NAME"
 version = "0.1.0"
 description = "PROJECT_DESCRIPTION"
 authors = [
-    {name = "YOUR_NAME", email = "YOUR_EMAIL"}
+    {name = "YOUR_NAME", email = "your.email@example.com"}
 ]
 readme = "README.md"
 requires-python = ">=3.11"
@@ -18,7 +18,7 @@ dependencies = [
     # Add project dependencies
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = [
     "pytest>=7.4.0",
     "pytest-cov>=4.1.0",
