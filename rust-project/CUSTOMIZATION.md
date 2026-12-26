@@ -161,7 +161,7 @@ If you don't need a workflow, delete the file:
 rm .github/workflows/block-ai-attribution.yml
 ```
 
-If branch protection is already set up, also remove that workflow's check from the required list (Settings → Branches, or edit `contexts` in `scripts/setup-github-protection.sh` and rerun it). Otherwise PRs wait for a check that never runs.
+If branch protection is already set up, also remove that workflow's check from the required list (Settings → Branches, or edit `contexts` in `scripts/setup-github-protection.sh` and rerun it with the same `--reviewers` value). Otherwise PRs wait for a check that never runs.
 
 ### Change Workflow Triggers
 

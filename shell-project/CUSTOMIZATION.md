@@ -69,7 +69,7 @@ jobs:
     with:
       shellcheck-severity: 'error'           # Change severity: error, warning, info
       shellcheck-ignore-paths: 'tests/mocks' # Ignore specific paths
-      shfmt-paths: 'bin/**/*.sh'             # Custom paths to format
+      shfmt-paths: 'bin'                     # Directories are searched recursively
 ```
 
 See [workflow documentation](https://github.com/maxrantil/.github#reusable-workflows) for all options.
@@ -135,7 +135,7 @@ If you don't need a workflow, delete the file:
 rm .github/workflows/block-ai-attribution.yml
 ```
 
-If branch protection is already set up, also remove that workflow's check from the required list (Settings → Branches, or edit `contexts` in `scripts/setup-github-protection.sh` and rerun it). Otherwise PRs wait for a check that never runs.
+If branch protection is already set up, also remove that workflow's check from the required list (Settings → Branches, or edit `contexts` in `scripts/setup-github-protection.sh` and rerun it with the same `--reviewers` value). Otherwise PRs wait for a check that never runs.
 
 ### Change Workflow Triggers
 
@@ -228,14 +228,11 @@ Check all workflows pass:
 
 ### Add Specific Shell Dialect
 
-**File**: `.github/workflows/shell-quality.yml`
+**File**: `.shellcheckrc` (create in project root)
 
-```yaml
-jobs:
-  quality:
-    uses: maxrantil/.github/.github/workflows/shell-quality-reusable.yml@master
-    with:
-      shellcheck-shell: 'bash'  # or 'sh', 'dash', 'ksh'
+```bash
+# or sh, dash, ksh
+shell=bash
 ```
 
 ### Ignore Specific ShellCheck Rules

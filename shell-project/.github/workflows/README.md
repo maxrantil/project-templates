@@ -24,7 +24,7 @@ This directory contains automated workflows that enforce project standards and q
 | Workflow | Purpose | Blocks Push? | Runtime |
 |----------|---------|--------------|---------|
 | `protect-master.yml` | Blocks direct pushes to master (only allows PR merges) | ✅ Yes | ~5s |
-| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | ✅ Yes | ~7s |
+| `secret-scan.yml` | Scans for accidentally committed secrets (API keys, tokens, passwords) | No (runs after the push) | ~7s |
 
 ## Conventional Commit Format
 
@@ -235,14 +235,14 @@ jobs:
   check-title:
     uses: maxrantil/.github/.github/workflows/pr-title-check-reusable.yml@master
     with:
-      custom-pattern: '^(feat|fix|docs).*'  # If workflow supports inputs
+      allowed-types: 'feat,fix,docs'  # Must be an input the reusable workflow defines
 ```
 
 #### Option 2: Convert to Standalone
 
 If customization needs are significant, copy the reusable workflow content locally:
 
-1. View reusable workflow at: `https://github.com/maxrantil/.github/.github/workflows/[workflow-name]-reusable.yml`
+1. View reusable workflow at: `https://github.com/maxrantil/.github/blob/master/.github/workflows/[workflow-name]-reusable.yml`
 2. Copy content to local workflow file
 3. Customize as needed
 4. Note: You lose automatic updates
