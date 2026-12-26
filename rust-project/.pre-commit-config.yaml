@@ -46,7 +46,7 @@ repos:
         args:
           - -c
           - |
-            if git diff --cached --diff-filter=ACMR -- \
+            if git diff --cached --no-color --no-ext-diff --no-textconv --diff-filter=ACMR -- \
               ":(exclude).github/" \
               ":(exclude).pre-commit-config.yaml" \
               ":(exclude).gitignore" \
@@ -54,8 +54,8 @@ repos:
               ":(exclude)SESSION_HANDOFF.md" \
               ":(exclude)*HANDOFF*.md" \
               ":(exclude)*SESSION*.md" | \
-              grep '^+' | sed 's/CLAUDE\.md//g' | \
-              grep -iE "(Co-authored-by|Generated with|Claude|AI-generated|Created by Claude)"; then
+              grep -a '^+' | sed 's/CLAUDE\.md//g' | \
+              grep -aiE "(Co-authored-by|Generated with|Claude|AI-generated|Created by Claude)"; then
               echo "❌ ERROR: Remove AI/agent attribution from commits (per CLAUDE.md)"
               exit 1
             fi
