@@ -43,9 +43,10 @@ jobs:
         uses: astral-sh/setup-uv@v7
 
       - name: Install cargo-audit
-        uses: taiki-e/install-action@v2
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037  # v2.91.10
         with:
           tool: cargo-audit
+          fallback: none
 
       - name: Install pre-commit and shfmt
         run: |
