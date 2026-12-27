@@ -1,5 +1,5 @@
 # ABOUTME: Copies each template the way the README says and runs its own checks
-# ABOUTME: Needs git, jq, pre-commit, uv, cargo, cargo-audit and shfmt on PATH
+# ABOUTME: Needs git, jq, pre-commit, yamllint, uv, cargo, cargo-audit and shfmt on PATH
 
 import json
 import os
@@ -130,6 +130,7 @@ def test_template_check_jobs_always_report() -> None:
         "Test Fresh Template Copies",
         "Validate Python Template",
         "Validate Shell Template",
+        "Validate Rust Template",
         "Check Template Consistency",
     }
     for job in jobs:
@@ -144,8 +145,12 @@ def run_check_step(root: Path, job: str, name: str) -> subprocess.CompletedProce
     return run(root, "bash", "-e", "-c", step["run"])
 
 
+YAML_STEP = "Validate workflow YAML syntax"
+CONFIG_STEP = "Validate pre-commit config"
 STANDALONE_STEP = "Check for standalone workflows (should use reusables)"
-STANDARD_STEP = "Check both templates have standard workflows"
+DOCS_STEP = "Check all templates have workflow documentation"
+STANDARD_STEP = "Check all templates have standard workflows"
+BRANCH_STEP = "Verify reusable workflow references use @master"
 HEADER_STEP = "Check for ABOUTME headers in workflows"
 
 
@@ -158,7 +163,7 @@ HEADER_STEP = "Check for ABOUTME headers in workflows"
             f"{language}-project/.github/workflows/{workflow}.yml",
             "# ABOUTME: Test\njobs:\n  check:\n    runs-on: ubuntu-latest\n",
         )
-        for language in ["python", "shell"]
+        for language in ["python", "shell", "rust"]
         for workflow in [
             "block-ai-attribution",
             "pr-title-check",
@@ -167,14 +172,28 @@ HEADER_STEP = "Check for ABOUTME headers in workflows"
         ]
     ]
     + [
+        (f"validate-{language}-template", step, f"{language}-project/{file}", content)
+        for language in ["python", "shell", "rust"]
+        for step, file, content in [
+            (YAML_STEP, ".github/workflows/commit-format.yml", "name: [\n"),
+            (CONFIG_STEP, ".pre-commit-config.yaml", "repos: 1\n"),
+        ]
+    ]
+    + [
         (
             "validate-consistency",
             step,
-            f"{language}-project/.github/workflows/commit-format.yml",
+            f"{language}-project/.github/workflows/{file}",
             content,
         )
-        for language in ["python", "shell"]
-        for step, content in [(STANDARD_STEP, None), (HEADER_STEP, "name: Test\n")]
+        for language in ["python", "shell", "rust"]
+        for step, file, content in [
+            (DOCS_STEP, "README.md", None),
+            (STANDARD_STEP, "commit-format.yml", None),
+            (STANDARD_STEP, "secret-scan.yml", None),
+            (BRANCH_STEP, "commit-format.yml", "    uses: owner/repo/x.yml@main\n"),
+            (HEADER_STEP, "commit-format.yml", "name: Test\n"),
+        ]
     ],
 )
 def test_template_checks_fail_on_problems(
@@ -185,6 +204,9 @@ def test_template_checks_fail_on_problems(
         workflows = f"{template}/.github/workflows"
         (tmp_path / workflows).parent.mkdir(parents=True)
         run_ok(ROOT, "cp", "-r", workflows, str(tmp_path / workflows))
+        run_ok(
+            ROOT, "cp", f"{template}/.pre-commit-config.yaml", f"{tmp_path}/{template}"
+        )
     result = run_check_step(tmp_path, job, step)
     assert result.returncode == 0, result.stdout
 
@@ -196,7 +218,8 @@ def test_template_checks_fail_on_problems(
     assert result.returncode == 1, result.stdout
     errors = [line for line in result.stdout.splitlines() if "❌ ERROR" in line]
     assert len(errors) == 1
-    assert Path(workflow).name in errors[0]
+    template, file = Path(workflow).parts[0], Path(workflow).name
+    assert file in errors[0] or f"@main reference in {template}" in errors[0]
 
 
 def unpinned_tools(script: str) -> list[str]:
