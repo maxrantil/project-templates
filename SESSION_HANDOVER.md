@@ -1,36 +1,32 @@
-# Session Handoff: Issue #27 - The Rust template is validated like the other two
+# Session Handoff: Protection scripts tried on real repositories
 
 **Date**: 2026-12-27
-**Issue**: #27 - ci: validate the Rust template like the other two
-**PR**: #28 - ci: validate the Rust template like the other two
-**Branch**: ci/issue-27-validate-rust-template
+**Issue**: None open; #25 and #27 are closed
+**PR**: #29 - docs: update session handover after the script trials
+**Branch**: docs/handover-after-script-trials
 
 ## ✅ Completed Work
 
-- `validate-templates.yml` has a `Validate Rust Template` job: YAML style, pre-commit config and shared workflow calls
-- The consistency checks (workflow README, standard workflows, `@master` references, `ABOUTME` headers) cover all three templates, and `secret-scan` is now a standard workflow
-- The pre-commit config check could never fail, because `pre-commit validate-config` checks nothing without a file name. It now names the file in all three jobs
-- `test_template_checks_fail_on_problems` breaks each template in turn and expects the check to fail
-- PR #26 (issue #25) was merged: the checks that only printed a warning now fail
+- PR #28 (issue #27) was merged: the Rust template goes through the same checks as the other two. `Validate Rust Template` is a required check on `master`, which makes eleven
+- `setup-github-protection.sh` from the Python and Rust templates was run on real public repositories made from them, as was done earlier for the shell template. Both exited 0 and applied every setting, GitHub refused a direct push to `master`, and all required checks passed on a test pull request (7 for Python, 11 for Rust). The repositories have been deleted
+- The first push to a new project no longer fails `Protect Master Branch`. This was fixed in the shared workflow (`maxrantil/.github` PR #56), so nothing changed in the templates
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All 163 passing
+**Tests**: ✅ All 163 passing when PR #28 was merged; only this file has changed since
 **Branch**: ✅ Clean
 **CI/CD**: ✅ Passing on `master`
 
 ### Agent Validation Status
 
-- [x] test-automation-qa: 4.3/5; the missing YAML and config cases were added afterwards
-- [x] code-quality-analyzer: 4.5/5, and 4.6/5 for documentation (first 3.5 and 4.2; the config check that could never fail is fixed)
-- Other agents were not run: the change adds no permissions, secrets or deployment steps
+- [x] documentation-knowledge-manager: 4.7/5
+- Other agents were not run: the change is this one Markdown file
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. After PR #28 is merged, add `Validate Rust Template` to the required checks on `master`, if that has not been done. Until then a failure in that job does not block a merge
-2. The Python and Rust versions of `setup-github-protection.sh` have only run against a stand-in for `gh`. Check the result the first time each one is used on a real repository
+1. Decide how the pinned tool versions are kept up to date; nothing updates them now (needs an issue first). Dependabot cannot update versions written in `run:` lines, which is where most of them are
 
 **Before running the script elsewhere:**
 
@@ -40,7 +36,6 @@
 
 **Roadmap Context:**
 
-- The pinned versions are not updated automatically
 - Still unpinned: the major-version action tags, uv itself, the Rust stable toolchain, ShellCheck from apt, dependencies of the pinned tools, and what the templates themselves install
 - `REUSABLE_JOB_NAMES` in the test mirrors job names in `maxrantil/.github` and can drift
 - Existing projects keep their old copies of the hooks and workflows until someone updates them
@@ -48,14 +43,14 @@
 ## 📝 Startup Prompt for Next Session
 
 ```text
-Read CLAUDE.md to understand our workflow, then confirm that `Validate Rust Template` is a required check on master (Issue #27 done: the Rust template is validated like the other two).
+Read CLAUDE.md to understand our workflow, then propose how to keep the pinned tool versions up to date (no issue is in progress; the protection scripts of all three templates work on real repositories).
 
-**Immediate priority**: Add the required check if it is missing, with the owner's approval (about 5 minutes), then take the newest open issue
-**Context**: All three templates go through the same checks in validate-templates.yml
-**Reference docs**: SESSION_HANDOVER.md, .github/workflows/validate-templates.yml, tests/test_fresh_templates.py
+**Immediate priority**: Open an issue with a proposal, for example a scheduled check (about 1 hour), unless there is a newer issue
+**Context**: All three templates go through the same checks, and master is protected with eleven required checks
+**Reference docs**: SESSION_HANDOVER.md, .github/workflows/validate-templates.yml, docs/GITHUB_SETUP.md
 **Ready state**: master clean, all checks passing
 
-**Expected scope**: One setting confirmed, then one issue and one pull request
+**Expected scope**: One issue and one pull request
 ```
 
 ## 📚 Key Reference Documents
