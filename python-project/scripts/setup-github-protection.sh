@@ -15,6 +15,7 @@ DRY_RUN=false
 REQUIRED_REVIEWERS=0
 OWNER=""
 REPO=""
+FAILED_SETTINGS=()
 
 # Help message
 show_help() {
@@ -185,7 +186,8 @@ configure_branch_protection() {
       "check-title / Validate PR Title Format",
       "check-commit-format / Check Conventional Commits",
       "check-attribution / Detect AI Attribution Markers",
-      "check-handoff / Check Session Handoff Documentation"
+      "check-handoff / Check Session Handoff Documentation",
+      "Scan for Secrets / Scan for Secrets"
     ]
   },
   "enforce_admins": true,
@@ -247,27 +249,25 @@ configure_security_settings() {
 
     # Enable Dependabot alerts
     execute_api_call "Enable Dependabot alerts" \
-        api "repos/$OWNER/$REPO" \
-        --method PATCH \
-        --field "security_and_analysis[dependabot_alerts][enabled]=true" || true
+        api "repos/$OWNER/$REPO/vulnerability-alerts" \
+        --method PUT || FAILED_SETTINGS+=("Dependabot alerts")
 
     # Enable Dependabot security updates
     execute_api_call "Enable Dependabot security updates" \
-        api "repos/$OWNER/$REPO" \
-        --method PATCH \
-        --field "security_and_analysis[dependabot_security_updates][enabled]=true" || true
+        api "repos/$OWNER/$REPO/automated-security-fixes" \
+        --method PUT || FAILED_SETTINGS+=("Dependabot security updates")
 }
 
 # Configure Actions permissions
 configure_actions_permissions() {
     print_msg "$BLUE" "🎬 Configuring GitHub Actions permissions..."
 
-    # Set workflow permissions to read/write
-    execute_api_call "Set Actions permissions to read/write" \
+    # Read-only by default; a workflow that needs more requests it with `permissions:`
+    execute_api_call "Set Actions permissions to read-only" \
         api "repos/$OWNER/$REPO/actions/permissions/workflow" \
         --method PUT \
-        --field default_workflow_permissions=write \
-        --field can_approve_pull_request_reviews=true
+        --field default_workflow_permissions=read \
+        --field can_approve_pull_request_reviews=false
 }
 
 # Main execution
@@ -317,6 +317,13 @@ main() {
     if [[ "$DRY_RUN" == true ]]; then
         print_msg "$YELLOW" "✅ Dry run complete - no changes were made"
         print_msg "$YELLOW" "Run without --dry-run to apply changes"
+    elif [[ ${#FAILED_SETTINGS[@]} -gt 0 ]]; then
+        local setting
+        for setting in "${FAILED_SETTINGS[@]}"; do
+            print_msg "$RED" "❌ Not configured: $setting"
+        done
+        print_msg "$YELLOW" "Everything else was applied. See the errors above, then run this script again."
+        exit 1
     else
         print_msg "$GREEN" "╔════════════════════════════════════════════╗"
         print_msg "$GREEN" "║  ✅ Setup Complete!                        ║"

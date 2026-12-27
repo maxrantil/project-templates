@@ -13,6 +13,7 @@
 ## Implementation Comparison
 
 ### PR #9 Implementation
+
 - **Approach**: Basic pattern matching using grep
 - **Features**:
   - Simple Co-authored-by detection
@@ -27,6 +28,7 @@
   - Easy to bypass with simple obfuscation
 
 ### Master's Current Implementation (ad47dfd)
+
 - **Approach**: Advanced Python-based normalization and detection
 - **Features**:
   - Unicode normalization (NFKD) to prevent Cyrillic homoglyphs
@@ -43,11 +45,13 @@
 ## Unique Value Assessment
 
 ### What PR #9 Offered
+
 1. ✅ Standalone `.githooks/check-conventional-commit.py` script
    - **Value**: Modular approach with separate script file
    - **Master's approach**: Inline Python in YAML (more self-contained)
 
 ### What PR #9 Lacks vs Master
+
 1. ❌ No Unicode normalization (vulnerable to Clаude with Cyrillic 'а')
 2. ❌ No zero-width character detection (vulnerable to C‌l‌a‌u‌d‌e)
 3. ❌ No leetspeak detection (vulnerable to C1aude, G3m1n1)

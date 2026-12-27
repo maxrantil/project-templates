@@ -1,71 +1,63 @@
-# Session Handoff: [Issue #16] - Fresh template copies pass their own checks
+# Session Handoff: [Issue #18] - Protection setup and template check cleanup
 
 **Date**: 2026-12-26
-**Issue**: #16 - Freshly copied templates fail their own checks
-**PR**: #17 - fix: make freshly copied templates pass their own checks
-**Branch**: fix/issue-16-fresh-template-checks
+**Issue**: #18 - Harden protection setup and clean up template checks
+**PR**: #19 - fix: harden protection setup and clean up template checks
+**Branch**: fix/issue-18-hardening-and-cleanup
 
 ## ✅ Completed Work
 
-- Added `tests/test_fresh_templates.py`, which copies each template and runs its checks, plus a `Test Fresh Template Copies` CI job
-- Python: dev dependencies moved to `[dependency-groups]` so `uv sync` installs pytest; valid placeholder email
-- Rust: placeholder test replaced with one that passes clippy
-- Shell: `setup-github-protection.sh` passes ShellCheck and shfmt (all three copies)
-- Hooks: `pre-commit install` sets up the `commit-msg` hook; the attribution hook checks added lines only and ignores the filename `CLAUDE.md`
-- Branch protection: required checks use the real check names; default approvals changed from 1 to 0
-- Title and handoff checks also run when a PR is reopened
-- Docs: copy commands include dotfiles; setup guide, template READMEs and customization guides match the new behavior
+- The secret scan is a required check in all three protection scripts and the setup guide
+- `setup-github-protection.sh` enables Dependabot through endpoints that exist, and sets the default workflow token to read-only
+- The attribution hook checks the pull request's commit range in CI, where nothing is staged
+- Rust: each check runs once, `cargo-audit` is installed as a prebuilt binary, and dated handoff files can be committed
+- `tests/*.sh` run to the end, and CI runs everything in `tests/`
+- The attribution hook fails if it cannot compare the changes
+- `setup-github-protection.sh` lists Dependabot settings it could not enable and exits 1
+- Gitleaks is pinned to 8.30.1 and `taiki-e/install-action` to a commit; neither is updated automatically by these files
+- The Rust and Shell test and quality workflows request read-only access
+- The setup guide and workflow READMEs explain secret scan failures and their limits
+- Debug files removed from the root; notes about PR #9 moved to `docs/implementation/`
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All passing locally
+**Tests**: ✅ All 103 passing locally
 **Branch**: ✅ Clean
-**CI/CD**: See PR #17 checks
+**CI/CD**: See the PR checks
 
 ### Agent Validation Status
 
-First round on commit a9a0ea7, no blocking code issues. Findings marked for this PR were then fixed.
-
-- [x] architecture-designer: 4/5
-- [x] security-validator: 4/5
-- [x] code-quality-analyzer: 4/5 (hook bypass with forced git color, fixed)
-- [x] test-automation-qa: 3.5/5 (three weak assertions, fixed)
-- [x] devops-deployment-agent: 4/5 (reopened PRs, fixed)
-- [x] documentation-knowledge-manager: 4.6/5 on e0c9801 (threshold 4.5; earlier rounds 3.8, 4.2, 4.4)
-- performance-optimizer: not run, no performance-sensitive code
+- [x] security-validator: 4/5, code-quality-analyzer: 4/5, test-automation-qa: 4/5; no blocking issues, findings fixed
+- [x] documentation-knowledge-manager: 4.6/5 on 9d07a95 (threshold 4.5; earlier rounds 4.0 and 4.4)
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Mark PR #17 ready if it is still a draft, confirm the session handoff check passes, then merge
-2. Follow-up hardening in `maxrantil/.github`
-3. Rust CI speed (duplicate clippy and fmt, `cargo-audit` built from source) and removal of leftover root files
+1. Merge the PR for issue #18 with the owner's approval
+2. Run `setup-github-protection.sh` on a real repository and check the resulting settings; tests only use a stand-in for `gh`
+3. In existing projects, copy the new `scripts/setup-github-protection.sh`, check that `secret-scan.yml` exists and that every workflow that writes declares `permissions:`, then run the script. It replaces the list of required checks
 
 **Roadmap Context:**
 
+- Existing projects keep their old copies of the hooks and workflows until someone updates them
 - `REUSABLE_JOB_NAMES` in the test mirrors job names in `maxrantil/.github`; a weekly run that reads the real names would catch renames
-- Decide whether secret scanning should be a required check (`OPTIONAL_CHECKS` in the test)
-- `setup-github-protection.sh`: replace the Dependabot calls and reduce the Actions permissions it grants
-- The attribution hook reads staged changes, so it checks nothing in the CI pre-commit run
-- `tests/validate_customization.sh` and `tests/test_customization_e2e.sh` exit after the first check
-- `rust-project/.gitignore` excludes dated handoff files that CI accepts
 
 ## 📝 Startup Prompt for Next Session
 
 ```text
-Read CLAUDE.md to understand our workflow, then continue from Issue #16 (PR #17, fresh template copies pass their own checks).
+Read CLAUDE.md to understand our workflow, then continue from Issue #18 (protection setup and template check cleanup).
 
-**Immediate priority**: Merge PR #17 if still open, then follow-up hardening in maxrantil/.github (one session)
-**Context**: Templates now pass their own checks and CI tests a fresh copy of each
-**Reference docs**: SESSION_HANDOVER.md, tests/test_fresh_templates.py, PR #17
+**Immediate priority**: Merge the PR for Issue #18 if still open, then run setup-github-protection.sh on a real repository (about 30 minutes)
+**Context**: The secret scan is now a required check, and the script gives workflows read-only access by default
+**Reference docs**: SESSION_HANDOVER.md, docs/GITHUB_SETUP.md, tests/test_fresh_templates.py
 **Ready state**: Feature branch pushed, tests passing locally
 
-**Expected scope**: PR #17 merged and a PR open in maxrantil/.github
+**Expected scope**: PR merged and the script confirmed on one repository
 ```
 
 ## 📚 Key Reference Documents
 
 - `tests/test_fresh_templates.py` - what a fresh copy must pass
 - `docs/GITHUB_SETUP.md` - branch protection and required checks
-- Issue #16 and PR #17
+- Issue #18

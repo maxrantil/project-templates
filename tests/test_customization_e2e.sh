@@ -28,17 +28,17 @@ log_error() {
 }
 
 test_pass() {
-  ((TESTS_PASSED++))
+  TESTS_PASSED=$((TESTS_PASSED + 1))
   log_info "✓ $1"
 }
 
 test_fail() {
-  ((TESTS_FAILED++))
+  TESTS_FAILED=$((TESTS_FAILED + 1))
   log_error "✗ $1"
 }
 
 run_test() {
-  ((TESTS_RUN++))
+  TESTS_RUN=$((TESTS_RUN + 1))
 }
 
 # Get script directory
@@ -106,7 +106,7 @@ fi
 # =============================================================================
 run_test
 log_info "Test 3: Validating Python pyproject.toml..."
-if grep -q "name = \"python-project\"" "$PYTHON_DIR/pyproject.toml"; then
+if grep -q 'name = "PROJECT_NAME"' "$PYTHON_DIR/pyproject.toml"; then
   test_pass "pyproject.toml has correct project name placeholder"
 else
   test_fail "pyproject.toml missing or malformed"
@@ -168,7 +168,7 @@ fi
 # =============================================================================
 run_test
 log_info "Test 7: Checking Shell workflow references..."
-SHELL_WORKFLOW="$SHELL_DIR/.github/workflows/ci.yml"
+SHELL_WORKFLOW="$SHELL_DIR/.github/workflows/shell-quality.yml"
 if grep -q "@master" "$SHELL_WORKFLOW" && ! grep -q "@main" "$SHELL_WORKFLOW"; then
   test_pass "Shell workflows correctly reference @master"
 else
@@ -278,10 +278,10 @@ fi
 # =============================================================================
 run_test
 log_info "Test 14: Verifying version footer..."
-if grep -q "Template Version:" "$PYTHON_CUSTOM" &&
-  grep -q "Last Updated:" "$PYTHON_CUSTOM" &&
-  grep -q "Template Version:" "$SHELL_CUSTOM" &&
-  grep -q "Last Updated:" "$SHELL_CUSTOM"; then
+if grep -q "Template Version" "$PYTHON_CUSTOM" &&
+  grep -q "Last Updated" "$PYTHON_CUSTOM" &&
+  grep -q "Template Version" "$SHELL_CUSTOM" &&
+  grep -q "Last Updated" "$SHELL_CUSTOM"; then
   test_pass "Both templates have version footer"
 else
   test_fail "Missing version footer in templates"
@@ -306,7 +306,7 @@ run_test
 log_info "Test 16: Simulating Python project customization..."
 
 # Simulate updating pyproject.toml
-sed -i 's/name = "python-project"/name = "my-test-project"/' "$PYTHON_DIR/pyproject.toml"
+sed -i 's/name = "PROJECT_NAME"/name = "my-test-project"/' "$PYTHON_DIR/pyproject.toml"
 sed -i 's/description = ".*"/description = "A test project"/' "$PYTHON_DIR/pyproject.toml"
 
 if grep -q 'name = "my-test-project"' "$PYTHON_DIR/pyproject.toml" &&

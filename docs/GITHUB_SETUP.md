@@ -55,6 +55,7 @@ Branch protection prevents direct pushes to important branches and enforces code
     - All: `check-commit-format / Check Conventional Commits`
     - All: `check-attribution / Detect AI Attribution Markers`
     - All: `check-handoff / Check Session Handoff Documentation`
+    - All: `Scan for Secrets / Scan for Secrets`
 
 #### Advanced Protection
 
@@ -79,6 +80,7 @@ gh api repos/:owner/:repo/branches/master/protection \
   --field "required_status_checks[contexts][]=check-commit-format / Check Conventional Commits" \
   --field "required_status_checks[contexts][]=check-attribution / Detect AI Attribution Markers" \
   --field "required_status_checks[contexts][]=check-handoff / Check Session Handoff Documentation" \
+  --field "required_status_checks[contexts][]=Scan for Secrets / Scan for Secrets" \
   --field enforce_admins=true \
   --field "required_pull_request_reviews[required_approving_review_count]=0" \
   --field "required_pull_request_reviews[dismiss_stale_reviews]=true" \
@@ -127,8 +129,8 @@ gh api repos/:owner/:repo/branches/master/protection \
 
 #### Workflow permissions
 
-- ✅ **Read and write permissions** (required for workflows)
-- ✅ **Allow GitHub Actions to create and approve pull requests**
+- ✅ **Read repository contents and packages permissions** (workflows that need more request it with `permissions:`)
+- ❌ **Allow GitHub Actions to create and approve pull requests**
 
 #### Fork pull request workflows
 
@@ -197,13 +199,14 @@ Your template includes pre-configured workflows in `.github/workflows/`. See `.g
 
 **Key workflows:**
 
-- `ci.yml` - Runs tests on every push/PR
+- `ci.yml` - Runs tests on every PR
 - `pre-commit-validation.yml` - Validates pre-commit hooks
 - `pr-title-check.yml` - Enforces conventional commit format
 - `commit-format.yml` - Validates all commit messages
 - `block-ai-attribution.yml` - Prevents AI attribution in commits
 - `verify-session-handoff.yml` - Ensures documentation exists
-- `protect-master.yml` - Blocks direct pushes to master
+- `protect-master.yml` - Flags direct pushes to master (branch protection blocks them)
+- `secret-scan.yml` - Scans the history of all branches for committed secrets
 
 ### Troubleshooting Workflows
 
@@ -287,6 +290,7 @@ After setup, verify everything is configured correctly:
 - [ ] Pre-commit hooks installed locally (`pre-commit install`; Python: `uv run pre-commit install`)
 - [ ] Test workflow passes (`git push` to feature branch)
 - [ ] Dependabot alerts enabled
+- [ ] Default workflow permissions are read-only
 - [ ] Collaborators added with appropriate permissions
 
 ---
@@ -315,16 +319,28 @@ After setup, verify everything is configured correctly:
 - Push the branch: `git push -u origin feat/my-feature`
 - Create a PR on GitHub
 
+### Secret Scan Blocks a PR
+
+**Problem:** `Scan for Secrets / Scan for Secrets` fails, possibly because of a commit on another branch
+
+**Solution:**
+
+1. Read the job log to find the commit and file
+2. Rotate the secret. It has already been pushed, so treat it as leaked
+3. Remove the commit from history: rewrite your branch (`git rebase -i`) and force-push, or delete the other branch that contains it. A later commit that removes the secret is not enough. If the commit is already on `master`, or the finding is a false positive, add its fingerprint to `.gitleaksignore`
+4. Re-run the job
+
+The scan catches accidents. A PR can change `.gitleaks.toml` and `.gitleaksignore`, so review those changes, and enable push protection under Settings → Security where available.
+
 ### Workflow Permissions Error
 
 **Problem:** Workflows fail with permission errors
 
 **Solution:**
 
-1. Navigate to Settings → Actions → General → Workflow permissions
-2. Select "Read and write permissions"
-3. Save changes
-4. Re-run failed workflow
+1. Find the permission the failed step needs, for example `pull-requests: write` to post a comment
+2. Grant only that permission with `permissions:` on the job in the workflow file. A job that calls a reusable workflow must grant everything that workflow requests
+3. Commit the change and re-run the workflow
 
 ### Pre-commit Hooks Failing
 

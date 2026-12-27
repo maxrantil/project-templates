@@ -106,25 +106,33 @@ repos:
             # Exclude common documentation and config files
             EXCLUDES=":(exclude).pre-commit-config.yaml :(exclude)rust-project/.github/ :(exclude)python-project/.github/ :(exclude)shell-project/.github/ :(exclude)docs/ :(exclude)SESSION*.md :(exclude)*HANDOFF*.md :(exclude)test-*.sh :(exclude)test-*.txt :(exclude)test-*.log"
 
-            # Get staged changes
-            DIFF=$(git diff --cached --diff-filter=ACMR -- $EXCLUDES | grep "^+")
+            # Get staged changes; CI has nothing staged and passes a commit range instead
+            export RANGE=--cached
+            if [ -n "$PRE_COMMIT_FROM_REF" ]; then
+                RANGE="$PRE_COMMIT_FROM_REF...$PRE_COMMIT_TO_REF"
+            fi
+            if ! DIFF=$(git diff "$RANGE" --no-color --no-ext-diff --no-textconv --diff-filter=ACMR -- $EXCLUDES); then
+                echo "❌ ERROR: Could not read the changes to check for attribution"
+                exit 1
+            fi
 
-            if [ -z "$DIFF" ]; then
+            if ! printf '%s\n' "$DIFF" | grep -aq "^+"; then
                 exit 0
             fi
 
             # Check with Python for advanced pattern matching with normalization
             python3 <<'PYEOF'
-            import sys, re, subprocess
+            import os, sys, re, subprocess
 
             # Get git diff output
             result = subprocess.run(
-                ['git', 'diff', '--cached', '--diff-filter=ACMR', '--',
+                ['git', 'diff', os.environ['RANGE'], '--no-color', '--no-ext-diff', '--no-textconv',
+                 '--diff-filter=ACMR', '--',
                  ':(exclude).pre-commit-config.yaml', ':(exclude)**/.pre-commit-config.yaml',
                  ':(exclude)rust-project/.github/', ':(exclude)python-project/.github/', ':(exclude)shell-project/.github/',
                  ':(exclude)docs/', ':(exclude)SESSION*.md', ':(exclude)*HANDOFF*.md',
                  ':(exclude)test-*.sh', ':(exclude)test-*.txt', ':(exclude)test-*.log'],
-                capture_output=True, text=True
+                capture_output=True, text=True, errors='replace', check=True
             )
             diff_lines = [line for line in result.stdout.split('\n') if line.startswith('+')]
 
@@ -194,6 +202,7 @@ repos:
                     print('  ❌ Generic AI attribution (AI assistance, chatbot help, etc.)')
                     print('')
                     sys.exit(1)
+            PYEOF
 
       # -------------------------------------------------------------------------
       # AI/AGENT ATTRIBUTION BLOCKING IN COMMIT MESSAGES
