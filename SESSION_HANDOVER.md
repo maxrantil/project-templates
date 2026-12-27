@@ -1,63 +1,60 @@
-# Session Handoff: [Issue #18] - Protection setup and template check cleanup
+# Session Handoff: [Issue #20] - Template checks on every pull request
 
-**Date**: 2026-12-26
-**Issue**: #18 - Harden protection setup and clean up template checks
-**PR**: #19 - fix: harden protection setup and clean up template checks
-**Branch**: fix/issue-18-hardening-and-cleanup
+**Date**: 2026-12-27
+**Issue**: #20 - Run template checks on every pull request
+**PR**: #21 - ci: run template checks on every pull request
+**Branch**: ci/issue-20-template-checks-every-pr
 
 ## ✅ Completed Work
 
-- The secret scan is a required check in all three protection scripts and the setup guide
-- `setup-github-protection.sh` enables Dependabot through endpoints that exist, and sets the default workflow token to read-only
-- The attribution hook checks the pull request's commit range in CI, where nothing is staged
-- Rust: each check runs once, `cargo-audit` is installed as a prebuilt binary, and dated handoff files can be committed
-- `tests/*.sh` run to the end, and CI runs everything in `tests/`
-- The attribution hook fails if it cannot compare the changes
-- `setup-github-protection.sh` lists Dependabot settings it could not enable and exits 1
-- Gitleaks is pinned to 8.30.1 and `taiki-e/install-action` to a commit; neither is updated automatically by these files
-- The Rust and Shell test and quality workflows request read-only access
-- The setup guide and workflow READMEs explain secret scan failures and their limits
-- Debug files removed from the root; notes about PR #9 moved to `docs/implementation/`
+- `Validate Templates` runs on every pull request, so its jobs can become required checks
+- `tests/test_fresh_templates.py` fails if a filter is added to that trigger again, or if a job is renamed or can be skipped
+- PR #19 (issue #18) was merged
+- Branch protection is enabled on `master`: pull request required, six required checks, branch must be up to date, no required reviewers, conversations resolved, applies to admins. It was set directly through the GitHub API
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All 103 passing locally
+**Tests**: ✅ All 105 passing locally
 **Branch**: ✅ Clean
-**CI/CD**: See the PR checks
+**CI/CD**: ✅ Passing
 
 ### Agent Validation Status
 
-- [x] security-validator: 4/5, code-quality-analyzer: 4/5, test-automation-qa: 4/5; no blocking issues, findings fixed
-- [x] documentation-knowledge-manager: 4.6/5 on 9d07a95 (threshold 4.5; earlier rounds 4.0 and 4.4)
+- [x] documentation-knowledge-manager: 4.7/5
+- [x] code-quality-analyzer: 4.5/5, and 4.5/5 for security
+- [x] test-automation-qa: 4/5; the gap it found (skipped or renamed jobs) is now tested
+- No blocking issues
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Merge the PR for issue #18 with the owner's approval
-2. Run `setup-github-protection.sh` on a real repository and check the resulting settings; tests only use a stand-in for `gh`
-3. In existing projects, copy the new `scripts/setup-github-protection.sh`, check that `secret-scan.yml` exists and that every workflow that writes declares `permissions:`, then run the script. It replaces the list of required checks
+1. Merge the PR for issue #20 with the owner's approval
+2. After the merge, add the four `Validate Templates` jobs to the required checks: `Test Fresh Template Copies`, `Validate Python Template`, `Validate Shell Template`, `Check Template Consistency`. Open pull requests must then be updated from `master`
+3. Run `setup-github-protection.sh` on a real repository made from a template; tests only use a stand-in for `gh`. Do not run it here: it requires a test suite check that this repository does not have
+4. In existing projects, copy the new `scripts/setup-github-protection.sh`, check that `secret-scan.yml` exists and that every workflow that writes declares `permissions:`, then run the script. It replaces the list of required checks
 
 **Roadmap Context:**
 
+- Some steps in `validate-templates.yml` only print a warning (missing standard workflows, missing ABOUTME headers, direct job definitions), so requiring the jobs does not enforce them
 - Existing projects keep their old copies of the hooks and workflows until someone updates them
 - `REUSABLE_JOB_NAMES` in the test mirrors job names in `maxrantil/.github`; a weekly run that reads the real names would catch renames
 
 ## 📝 Startup Prompt for Next Session
 
 ```text
-Read CLAUDE.md to understand our workflow, then continue from Issue #18 (protection setup and template check cleanup).
+Read CLAUDE.md to understand our workflow, then continue from Issue #20 completion (template checks run on every pull request; PR open).
 
-**Immediate priority**: Merge the PR for Issue #18 if still open, then run setup-github-protection.sh on a real repository (about 30 minutes)
-**Context**: The secret scan is now a required check, and the script gives workflows read-only access by default
-**Reference docs**: SESSION_HANDOVER.md, docs/GITHUB_SETUP.md, tests/test_fresh_templates.py
+**Immediate priority**: Merge the PR for Issue #20 if still open, then make its four jobs required on master (about 10 minutes)
+**Context**: master is protected, but failing template tests do not stop a merge until those jobs are required
+**Reference docs**: SESSION_HANDOVER.md, .github/workflows/validate-templates.yml, docs/GITHUB_SETUP.md
 **Ready state**: Feature branch pushed, tests passing locally
 
-**Expected scope**: PR merged and the script confirmed on one repository
+**Expected scope**: PR merged and the four jobs required
 ```
 
 ## 📚 Key Reference Documents
 
+- `.github/workflows/validate-templates.yml` - template checks
 - `tests/test_fresh_templates.py` - what a fresh copy must pass
-- `docs/GITHUB_SETUP.md` - branch protection and required checks
-- Issue #18
+- Issue #20

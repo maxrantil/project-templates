@@ -12,6 +12,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = sorted(path.name for path in ROOT.glob("*-project"))
+TEMPLATE_CHECKS = ROOT / ".github/workflows/validate-templates.yml"
 SETUP_SCRIPT = "scripts/setup-github-protection.sh"
 SHFMT_CI_OPTIONS = ["-d", "-i", "4", "-ci", "-sr"]
 BLOCKED_TOOL = "Claude"
@@ -112,6 +113,27 @@ def protection_config(project: Path) -> dict:
     payload = re.search(r"<< ?EOF\n(\{.*?\n\})\nEOF", script, re.DOTALL)
     assert default and payload
     return json.loads(payload.group(1).replace("$REQUIRED_REVIEWERS", default.group(1)))
+
+
+def test_template_checks_run_on_every_pull_request() -> None:
+    """A required check that is filtered out never reports and blocks the merge."""
+    # YAML 1.1 parses the bare key `on` as True.
+    trigger = yaml.safe_load(TEMPLATE_CHECKS.read_text())[True]["pull_request"]
+    assert trigger == {"branches": ["master"]}
+
+
+def test_template_check_jobs_always_report() -> None:
+    """GitHub counts a skipped required job as passed, and waits for a renamed one."""
+    jobs = yaml.safe_load(TEMPLATE_CHECKS.read_text())["jobs"].values()
+    # Branch protection on master refers to these names.
+    assert {job["name"] for job in jobs} == {
+        "Test Fresh Template Copies",
+        "Validate Python Template",
+        "Validate Shell Template",
+        "Check Template Consistency",
+    }
+    for job in jobs:
+        assert not {"if", "needs", "strategy"} & set(job), job["name"]
 
 
 @pytest.mark.parametrize("template", TEMPLATES)
