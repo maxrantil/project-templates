@@ -1,33 +1,33 @@
-# Session Handoff: Issue #25 - Template checks that only warned now fail
+# Session Handoff: Issue #27 - The Rust template is validated like the other two
 
 **Date**: 2026-12-27
-**Issue**: #25 - ci: make the warning-only template checks fail
-**PR**: #26 - ci: make the warning-only template checks fail
-**Branch**: ci/issue-25-failing-template-checks
+**Issue**: #27 - ci: validate the Rust template like the other two
+**PR**: #28 - ci: validate the Rust template like the other two
+**Branch**: ci/issue-27-validate-rust-template
 
 ## ✅ Completed Work
 
-- In `validate-templates.yml`, three kinds of check now fail their job instead of printing a warning: a workflow that defines its job directly instead of calling the shared one, a missing standard workflow, and a missing `ABOUTME` header
-- `secret-scan.yml` had no `ABOUTME` header in the three templates and in this repository; it was added
-- `test_template_checks_fail_on_problems` runs those steps on a copy of the templates, first unchanged and then with one problem added
+- `validate-templates.yml` has a `Validate Rust Template` job: YAML style, pre-commit config and shared workflow calls
+- The consistency checks (workflow README, standard workflows, `@master` references, `ABOUTME` headers) cover all three templates, and `secret-scan` is now a standard workflow
+- `test_template_checks_fail_on_problems` breaks each template in turn and expects the check to fail
+- PR #26 (issue #25) was merged: the checks that only printed a warning now fail
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All 142 passing
+**Tests**: ✅ All 157 passing
 **Branch**: ✅ Clean
 **CI/CD**: ✅ Passing on `master`
 
 ### Agent Validation Status
 
-- [x] test-automation-qa: 4.5/5; both suggested test improvements were added
-- [x] code-quality-analyzer: 4.6/5, and 4.6/5 for documentation
-- Other agents were not run: the change adds no permissions, secrets or deployment steps
+- [ ] test-automation-qa: pending
+- [ ] code-quality-analyzer: pending
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Extend the Python and Shell checks in `validate-templates.yml` to `rust-project`: none of them run there, although it already follows the same rules (needs an issue first). `secret-scan.yml` is also missing from the list of standard workflows
+1. After PR #28 is merged, add `Validate Rust Template` to the required checks on `master`, if that has not been done. Until then a failure in that job does not block a merge
 2. The Python and Rust versions of `setup-github-protection.sh` have only run against a stand-in for `gh`. Check the result the first time each one is used on a real repository
 
 **Before running the script elsewhere:**
@@ -46,14 +46,14 @@
 ## 📝 Startup Prompt for Next Session
 
 ```text
-Read CLAUDE.md to understand our workflow, then extend the consistency checks in validate-templates.yml to rust-project (Issue #25 done: the warning-only checks now fail).
+Read CLAUDE.md to understand our workflow, then confirm that `Validate Rust Template` is a required check on master (Issue #27 done: the Rust template is validated like the other two).
 
-**Immediate priority**: Open an issue for the missing Rust checks and add them (about 1 hour), unless there is a newer issue
-**Context**: master is protected with ten required checks, and every check in validate-templates.yml can now fail its job
+**Immediate priority**: Add the required check if it is missing, with the owner's approval (about 5 minutes), then take the newest open issue
+**Context**: All three templates go through the same checks in validate-templates.yml
 **Reference docs**: SESSION_HANDOVER.md, .github/workflows/validate-templates.yml, tests/test_fresh_templates.py
 **Ready state**: master clean, all checks passing
 
-**Expected scope**: One issue and one pull request
+**Expected scope**: One setting confirmed, then one issue and one pull request
 ```
 
 ## 📚 Key Reference Documents

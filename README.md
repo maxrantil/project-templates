@@ -156,6 +156,14 @@ The `.github/workflows/validate-templates.yml` workflow runs comprehensive check
 - ✅ Reusable workflow usage verification
 - ✅ Branch reference compliance (@master)
 
+**Rust Template Validation:**
+
+- ✅ YAML syntax validation (yamllint)
+- ✅ Pre-commit config validation
+- ✅ ABOUTME headers in workflows
+- ✅ Reusable workflow usage verification
+- ✅ Branch reference compliance (@master)
+
 **Fresh Copy and Customization Checks** (everything in `tests/`):
 
 - ✅ The documented copy command includes dotfiles
@@ -165,7 +173,7 @@ The `.github/workflows/validate-templates.yml` workflow runs comprehensive check
 - ✅ The customization scripts (`tests/*.sh`) run to the end without failures
 - ✅ Required branch protection checks match the expected check names (reusable job names are mirrored in the test)
 
-**Consistency Checks** (Python and Shell):
+**Consistency Checks** (all templates):
 
 - ✅ Workflow documentation (README.md) exists
 - ✅ Standard workflows are present

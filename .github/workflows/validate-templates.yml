@@ -200,6 +200,67 @@ jobs:
           done
           exit $errors
 
+  validate-rust-template:
+    name: Validate Rust Template
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install validation tools
+        run: |
+          pip install --quiet yamllint==1.38.0 pre-commit==4.7.0
+          echo "✓ Installed validation tools: yamllint, pre-commit"
+
+      - name: Validate workflow YAML syntax
+        run: |
+          echo "Validating Rust template workflows..."
+          errors=0
+          for workflow in rust-project/.github/workflows/*.yml; do
+            echo "Checking: $workflow"
+            if yamllint -d "{extends: default, rules: {line-length: {max: 120}}}" "$workflow"; then
+              echo "✓ $(basename $workflow) passed yamllint"
+            else
+              echo "❌ ERROR: $(basename $workflow) has YAML syntax errors"
+              errors=1
+            fi
+          done
+          exit $errors
+
+      - name: Validate pre-commit config
+        run: |
+          echo "Validating pre-commit configuration..."
+          cd rust-project
+          pre-commit validate-config && \
+            echo "✓ pre-commit config is valid" || \
+            (echo "❌ ERROR: pre-commit config is invalid" && exit 1)
+
+      - name: Check for standalone workflows (should use reusables)
+        run: |
+          echo "Checking for direct job definitions in workflows..."
+          cd rust-project/.github/workflows
+
+          # These workflows should use reusable workflows
+          reusable_workflows="block-ai-attribution pr-title-check pre-commit-validation protect-master"
+
+          errors=0
+          for workflow in $reusable_workflows; do
+            if [ -f "${workflow}.yml" ]; then
+              if grep -q "runs-on:" "${workflow}.yml"; then
+                echo "❌ ERROR: ${workflow}.yml has direct job definition (should use 'uses:' for reusable workflow)"
+                echo "Expected pattern: uses: maxrantil/.github/.github/workflows/..."
+                errors=1
+              else
+                echo "✓ ${workflow}.yml correctly uses reusable workflow"
+              fi
+            fi
+          done
+          exit $errors
+
   validate-consistency:
     name: Check Template Consistency
     runs-on: ubuntu-latest
@@ -211,48 +272,42 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Check both templates have workflow documentation
+      - name: Check all templates have workflow documentation
         run: |
           echo "Checking for workflow documentation..."
           errors=0
 
-          if [ -f "python-project/.github/workflows/README.md" ]; then
-            echo "✓ Python template has workflow README"
-          else
-            echo "❌ ERROR: python-project missing .github/workflows/README.md"
-            errors=1
-          fi
-
-          if [ -f "shell-project/.github/workflows/README.md" ]; then
-            echo "✓ Shell template has workflow README"
-          else
-            echo "❌ ERROR: shell-project missing .github/workflows/README.md"
-            errors=1
-          fi
-
-          exit $errors
-
-      - name: Check both templates have standard workflows
-        run: |
-          echo "Checking for standard workflows in both templates..."
-
-          # Expected workflows (core set)
-          workflows="ci commit-format verify-session-handoff block-ai-attribution pr-title-check pre-commit-validation protect-master"
-
-          missing=0
-          for workflow in $workflows; do
-            if [ ! -f "python-project/.github/workflows/${workflow}.yml" ]; then
-              echo "❌ ERROR: python-project missing ${workflow}.yml"
-              missing=1
-            fi
-            if [ ! -f "shell-project/.github/workflows/${workflow}.yml" ]; then
-              echo "❌ ERROR: shell-project missing ${workflow}.yml"
-              missing=1
+          for template_dir in python-project shell-project rust-project; do
+            if [ -f "${template_dir}/.github/workflows/README.md" ]; then
+              echo "✓ ${template_dir} has workflow README"
+            else
+              echo "❌ ERROR: ${template_dir} missing .github/workflows/README.md"
+              errors=1
             fi
           done
 
+          exit $errors
+
+      - name: Check all templates have standard workflows
+        run: |
+          echo "Checking for standard workflows in all templates..."
+
+          # Expected workflows (core set)
+          workflows="ci commit-format verify-session-handoff block-ai-attribution"
+          workflows="$workflows pr-title-check pre-commit-validation protect-master secret-scan"
+
+          missing=0
+          for workflow in $workflows; do
+            for template_dir in python-project shell-project rust-project; do
+              if [ ! -f "${template_dir}/.github/workflows/${workflow}.yml" ]; then
+                echo "❌ ERROR: ${template_dir} missing ${workflow}.yml"
+                missing=1
+              fi
+            done
+          done
+
           if [ $missing -eq 0 ]; then
-            echo "✓ All standard workflows present in both templates"
+            echo "✓ All standard workflows present in all templates"
           fi
           exit $missing
 
@@ -261,7 +316,7 @@ jobs:
           echo "Checking that reusable workflows reference @master (not @main)..."
 
           errors=0
-          for template_dir in python-project shell-project; do
+          for template_dir in python-project shell-project rust-project; do
             if grep -r "@main" "${template_dir}/.github/workflows/" 2>/dev/null | grep "uses:"; then
               echo "❌ ERROR: Found @main reference in ${template_dir} workflows (should be @master)"
               errors=1
@@ -279,7 +334,7 @@ jobs:
           echo "Checking for ABOUTME headers in workflow files..."
 
           missing=0
-          for workflow in python-project/.github/workflows/*.yml shell-project/.github/workflows/*.yml; do
+          for workflow in {python,shell,rust}-project/.github/workflows/*.yml; do
             if ! grep -q "# ABOUTME:" "$workflow"; then
               echo "❌ ERROR: $workflow missing ABOUTME header"
               missing=1
