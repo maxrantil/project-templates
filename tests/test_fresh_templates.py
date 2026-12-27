@@ -139,15 +139,15 @@ def test_template_check_jobs_always_report() -> None:
 def unpinned_tools(script: str) -> list[str]:
     """Return Python tools installed without an exact version.
 
-    A line that uses pip, pipx or uv in a way this function does not know is
+    A command that uses pip, pipx or uv in a way this function does not know is
     returned whole, so that a new form cannot go unchecked.
     """
     found: list[str] = []
-    for line in script.replace("\\\n", " ").splitlines():
-        if not re.search(r"\b(pip3?|pipx|uvx?)\b", line):
+    for command in re.split(r"\n|&&|\|\|?|;", script.replace("\\\n", " ")):
+        if not re.search(r"\b(pip3?|pipx|uvx?)\b", command):
             continue
-        install = re.search(r"\b(?:pip3?|pipx|uv tool) install (.+)", line)
-        runner = re.search(r"\b(?:uvx|(?:uv tool|pipx) run) (.+)", line)
+        install = re.search(r"\b(?:pip3?|pipx|uv tool) install (.+)", command)
+        runner = re.search(r"\b(?:uvx|(?:uv tool|pipx) run) (.+)", command)
         if install:
             words = install.group(1).split()
             tools = [word for word in words if not word.startswith("-")]
@@ -162,7 +162,7 @@ def unpinned_tools(script: str) -> list[str]:
         else:
             tools = []
         if not tools:
-            found.append(line.strip())
+            found.append(command.strip())
         found += [
             tool for tool in tools if not re.fullmatch(r"[\w-]+(==|@)\d[\w.]*", tool)
         ]
@@ -196,6 +196,8 @@ def test_template_check_tools_are_pinned() -> None:
         "uvx --with=ruff pytest@9.2.0",
         "uvx --with pyyaml pytest@9.2.0",
         "uv run --with ruff pytest",
+        "uvx pytest@9.2.0 tests && uvx ruff check .",
+        "uvx ruff@1.0 . ; uv tool run mypy",
     ],
 )
 def test_unpinned_tools_are_found(command: str) -> None:
@@ -209,6 +211,7 @@ def test_unpinned_tools_are_found(command: str) -> None:
         "uv tool install ruff==1.0",
         "uvx --with pyyaml==6.0.5 pytest@9.2.0 -n auto tests",
         "uvx --from ruff==1.0 ruff check .",
+        "pip install ruff==1.0 && pip install mypy==2.0",
         "sudo apt-get install -y shellcheck",
     ],
 )
