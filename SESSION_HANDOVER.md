@@ -1,36 +1,40 @@
-# Session Handoff: [Issue #22] - Pinned tools in the template checks
+# Session Handoff: Protection script tried on a real repository
 
 **Date**: 2026-12-27
-**Issue**: #22 - Pin the tools used by the template checks
-**PR**: #23 - ci: pin tools used by the template checks
-**Branch**: ci/issue-22-pin-check-tools
+**Issue**: None open; #18, #20 and #22 are closed
+**PR**: docs: update session handover after the protection script trial
+**Branch**: docs/update-session-handover
 
 ## ✅ Completed Work
 
-- `Validate Templates` installs exact versions of pre-commit, yamllint, tomli, pytest, PyYAML and pytest-xdist
-- `tests/test_fresh_templates.py` fails if a Python tool is installed without an exact version, or with a pip, pipx or uv command the test does not know
-- PR #21 (issue #20) was merged, and its four jobs are required on `master` (ten required checks in total)
-- Branch protection is enabled on `master` in `maxrantil/.github`: five required checks, no required reviewers, applies to admins
+- PR #23 (issue #22) was merged: `Validate Templates` installs exact versions of its Python tools, and a test rejects unpinned installs
+- `setup-github-protection.sh` from the shell template was run on a real public repository made from that template. It exited 0 and applied every setting, GitHub refused a direct push to `master`, and all nine required checks passed on a test pull request. The repository has been deleted
+- Branch protection is enabled on `master` in `maxrantil/protonvpn-manager`: nine required checks, set directly because the script's check names do not match that repository
+- `maxrantil/protonvpn-manager` no longer inserts PR titles, commit messages (PR #426) or the release version (PR #429) into shell code
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All 130 passing locally
+**Tests**: ✅ All 130 passing when PR #23 was merged; only this file has changed since
 **Branch**: ✅ Clean
-**CI/CD**: ✅ Passing
+**CI/CD**: ✅ Passing on `master`
 
 ### Agent Validation Status
 
-- [x] documentation-knowledge-manager: 4.5/5
-- [x] code-quality-analyzer: 4.2/5, and 4.3/5 for security
-- [x] test-automation-qa: 4.3/5 (first 3.5/5; the test missed some install commands, now fixed)
+- [x] documentation-knowledge-manager: 4.6/5
+- Other agents were not run: the change is this one Markdown file
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Merge the PR for issue #22 with the owner's approval
-2. Run `setup-github-protection.sh` on a real repository made from a template; tests only use a stand-in for `gh`. Do not run it here: it replaces the required checks with a list that includes a test suite check this repository does not have
-3. Before running it in an existing project, compare the check names on a recent pull request with the script's list. `protonvpn-manager` was checked on 2026-12-27 and does not match: its jobs are standalone, so they report `Run Pre-commit Hooks` instead of `run-pre-commit / Run Pre-commit Hooks`. Where the names match, copy the new script, check that `secret-scan.yml` exists and that every workflow that writes declares `permissions:`, then run it
+1. Turn the steps in `validate-templates.yml` that only print a warning into failures (needs an issue first)
+2. The Python and Rust versions of `setup-github-protection.sh` have only run against a stand-in for `gh`. Check the result the first time each one is used on a real repository
+
+**Before running the script elsewhere:**
+
+- Do not run it in this repository: it replaces the required checks with a list that includes a test suite check this repository does not have
+- Do not run it in `protonvpn-manager`: most of its required jobs are standalone, so they report `Run Pre-commit Hooks` instead of `run-pre-commit / Run Pre-commit Hooks`
+- In any other existing project, compare the check names on a recent pull request with the script's list. Where they match, copy the new script, check that `secret-scan.yml` exists and that every workflow that writes declares `permissions:`, then run it
 
 **Roadmap Context:**
 
@@ -43,18 +47,18 @@
 ## 📝 Startup Prompt for Next Session
 
 ```text
-Read CLAUDE.md to understand our workflow, then continue from Issue #22 completion (template check tools pinned; PR open).
+Read CLAUDE.md to understand our workflow, then turn the warning-only steps in validate-templates.yml into failures (PR #23 merged, protection script trial done, no issue in progress).
 
-**Immediate priority**: Merge the PR for Issue #22 if still open, then try setup-github-protection.sh on a repository made from a template (about 30 minutes)
-**Context**: master is protected with ten required checks, including the template tests
-**Reference docs**: SESSION_HANDOVER.md, docs/GITHUB_SETUP.md, tests/test_fresh_templates.py
-**Ready state**: Feature branch pushed, tests passing locally
+**Immediate priority**: Open an issue for the warning-only steps and fix them (about 1 hour), unless there is a newer issue
+**Context**: master is protected with ten required checks, and the shell template's protection script works on a real repository
+**Reference docs**: SESSION_HANDOVER.md, docs/GITHUB_SETUP.md, .github/workflows/validate-templates.yml
+**Ready state**: master clean, all checks passing
 
-**Expected scope**: PR merged and the script confirmed on one repository
+**Expected scope**: One issue and one pull request
 ```
 
 ## 📚 Key Reference Documents
 
 - `.github/workflows/validate-templates.yml` - template checks and pinned versions
 - `docs/GITHUB_SETUP.md` - branch protection and required checks
-- Issue #22
+- `tests/test_fresh_templates.py` - tests for fresh template copies and pinned tools
