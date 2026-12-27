@@ -103,16 +103,19 @@ jobs:
           # These workflows should use reusable workflows
           reusable_workflows="block-ai-attribution pr-title-check pre-commit-validation protect-master"
 
+          errors=0
           for workflow in $reusable_workflows; do
             if [ -f "${workflow}.yml" ]; then
               if grep -q "runs-on:" "${workflow}.yml"; then
-                echo "⚠️  WARNING: ${workflow}.yml has direct job definition (should use 'uses:' for reusable workflow)"
+                echo "❌ ERROR: ${workflow}.yml has direct job definition (should use 'uses:' for reusable workflow)"
                 echo "Expected pattern: uses: maxrantil/.github/.github/workflows/..."
+                errors=1
               else
                 echo "✓ ${workflow}.yml correctly uses reusable workflow"
               fi
             fi
           done
+          exit $errors
 
   validate-shell-template:
     name: Validate Shell Template
@@ -183,16 +186,19 @@ jobs:
           # These workflows should use reusable workflows
           reusable_workflows="block-ai-attribution pr-title-check pre-commit-validation protect-master"
 
+          errors=0
           for workflow in $reusable_workflows; do
             if [ -f "${workflow}.yml" ]; then
               if grep -q "runs-on:" "${workflow}.yml"; then
-                echo "⚠️  WARNING: ${workflow}.yml has direct job definition (should use 'uses:' for reusable workflow)"
+                echo "❌ ERROR: ${workflow}.yml has direct job definition (should use 'uses:' for reusable workflow)"
                 echo "Expected pattern: uses: maxrantil/.github/.github/workflows/..."
+                errors=1
               else
                 echo "✓ ${workflow}.yml correctly uses reusable workflow"
               fi
             fi
           done
+          exit $errors
 
   validate-consistency:
     name: Check Template Consistency
@@ -236,11 +242,11 @@ jobs:
           missing=0
           for workflow in $workflows; do
             if [ ! -f "python-project/.github/workflows/${workflow}.yml" ]; then
-              echo "⚠️  WARNING: python-project missing ${workflow}.yml"
+              echo "❌ ERROR: python-project missing ${workflow}.yml"
               missing=1
             fi
             if [ ! -f "shell-project/.github/workflows/${workflow}.yml" ]; then
-              echo "⚠️  WARNING: shell-project missing ${workflow}.yml"
+              echo "❌ ERROR: shell-project missing ${workflow}.yml"
               missing=1
             fi
           done
@@ -248,6 +254,7 @@ jobs:
           if [ $missing -eq 0 ]; then
             echo "✓ All standard workflows present in both templates"
           fi
+          exit $missing
 
       - name: Verify reusable workflow references use @master
         run: |
@@ -274,7 +281,7 @@ jobs:
           missing=0
           for workflow in python-project/.github/workflows/*.yml shell-project/.github/workflows/*.yml; do
             if ! grep -q "# ABOUTME:" "$workflow"; then
-              echo "⚠️  WARNING: $workflow missing ABOUTME header"
+              echo "❌ ERROR: $workflow missing ABOUTME header"
               missing=1
             fi
           done
@@ -282,3 +289,4 @@ jobs:
           if [ $missing -eq 0 ]; then
             echo "✓ All workflows have ABOUTME headers"
           fi
+          exit $missing
