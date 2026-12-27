@@ -139,8 +139,9 @@ def test_template_check_jobs_always_report() -> None:
 def run_check_step(root: Path, job: str, name: str) -> subprocess.CompletedProcess[str]:
     """Run one shell step of the template checks in root, as GitHub does."""
     steps = yaml.safe_load(TEMPLATE_CHECKS.read_text())["jobs"][job]["steps"]
-    [script] = [step["run"] for step in steps if step.get("name") == name]
-    return run(root, "bash", "-e", "-c", script)
+    [step] = [step for step in steps if step.get("name") == name]
+    assert not {"if", "continue-on-error"} & set(step), f"{name} may not block"
+    return run(root, "bash", "-e", "-c", step["run"])
 
 
 STANDALONE_STEP = "Check for standalone workflows (should use reusables)"
@@ -154,10 +155,16 @@ HEADER_STEP = "Check for ABOUTME headers in workflows"
         (
             f"validate-{language}-template",
             STANDALONE_STEP,
-            f"{language}-project/.github/workflows/pr-title-check.yml",
+            f"{language}-project/.github/workflows/{workflow}.yml",
             "# ABOUTME: Test\njobs:\n  check:\n    runs-on: ubuntu-latest\n",
         )
         for language in ["python", "shell"]
+        for workflow in [
+            "block-ai-attribution",
+            "pr-title-check",
+            "pre-commit-validation",
+            "protect-master",
+        ]
     ]
     + [
         (

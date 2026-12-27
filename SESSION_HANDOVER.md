@@ -1,8 +1,8 @@
-# Session Handoff: [Issue #25] - Template checks that only warned now fail
+# Session Handoff: Issue #25 - Template checks that only warned now fail
 
 **Date**: 2026-12-27
 **Issue**: #25 - ci: make the warning-only template checks fail
-**PR**: ci: make the warning-only template checks fail
+**PR**: #26 - ci: make the warning-only template checks fail
 **Branch**: ci/issue-25-failing-template-checks
 
 ## ✅ Completed Work
@@ -13,21 +13,21 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All 136 passing
+**Tests**: ✅ All 142 passing
 **Branch**: ✅ Clean
 **CI/CD**: ✅ Passing on `master`
 
 ### Agent Validation Status
 
-- [ ] test-automation-qa: pending
-- [ ] code-quality-analyzer: pending
-- [ ] documentation-knowledge-manager: pending
+- [x] test-automation-qa: 4.5/5; both suggested test improvements were added
+- [x] code-quality-analyzer: 4.6/5, and 4.6/5 for documentation
+- Other agents were not run: the change adds no permissions, secrets or deployment steps
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Extend the Python and Shell checks in `validate-templates.yml` to `rust-project`: its standard workflows, headers and shared workflow calls are not checked there (needs an issue first)
+1. Extend the Python and Shell checks in `validate-templates.yml` to `rust-project`: none of them run there, although it already follows the same rules (needs an issue first). `secret-scan.yml` is also missing from the list of standard workflows
 2. The Python and Rust versions of `setup-github-protection.sh` have only run against a stand-in for `gh`. Check the result the first time each one is used on a real repository
 
 **Before running the script elsewhere:**
