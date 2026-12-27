@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-27
 **Issue**: None open; #18, #20 and #22 are closed
-**PR**: docs: update session handover after the protection script trial
+**PR**: #24 - docs: update session handover after the protection script trial
 **Branch**: docs/update-session-handover
 
 ## ✅ Completed Work
