@@ -19,14 +19,14 @@
 
 ### Agent Validation Status
 
-- [ ] documentation-knowledge-manager: pending
+- [x] documentation-knowledge-manager: 4.7/5
 - Other agents were not run: the change is this one Markdown file
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Decide how the pinned tool versions are kept up to date; nothing updates them now (needs an issue first)
+1. Decide how the pinned tool versions are kept up to date; nothing updates them now (needs an issue first). Dependabot cannot update versions written in `run:` lines, which is where most of them are
 
 **Before running the script elsewhere:**
 
@@ -45,7 +45,7 @@
 ```text
 Read CLAUDE.md to understand our workflow, then propose how to keep the pinned tool versions up to date (no issue is in progress; the protection scripts of all three templates work on real repositories).
 
-**Immediate priority**: Open an issue with a proposal, for example Dependabot or a scheduled check (about 1 hour), unless there is a newer issue
+**Immediate priority**: Open an issue with a proposal, for example a scheduled check (about 1 hour), unless there is a newer issue
 **Context**: All three templates go through the same checks, and master is protected with eleven required checks
 **Reference docs**: SESSION_HANDOVER.md, .github/workflows/validate-templates.yml, docs/GITHUB_SETUP.md
 **Ready state**: master clean, all checks passing
