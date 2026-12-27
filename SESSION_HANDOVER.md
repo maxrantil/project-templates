@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-27
 **Issue**: #30 - ci: check pinned versions once a month
-**PR**: #NN - ci: check pinned versions once a month
+**PR**: #31 - ci: check pinned versions once a month
 **Branch**: ci/issue-30-check-pinned-versions
 
 ## ✅ Completed Work
