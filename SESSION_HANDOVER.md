@@ -21,8 +21,9 @@
 
 ### Agent Validation Status
 
-- [ ] test-automation-qa: pending
-- [ ] code-quality-analyzer: pending
+- [x] test-automation-qa: 4.3/5; the missing YAML and config cases were added afterwards
+- [x] code-quality-analyzer: 4.5/5, and 4.6/5 for documentation (first 3.5 and 4.2; the config check that could never fail is fixed)
+- Other agents were not run: the change adds no permissions, secrets or deployment steps
 
 ## 🚀 Next Session Priorities
 
