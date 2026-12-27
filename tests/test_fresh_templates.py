@@ -136,6 +136,19 @@ def test_template_check_jobs_always_report() -> None:
         assert not {"if", "needs", "strategy"} & set(job), job["name"]
 
 
+def test_template_check_tools_are_pinned() -> None:
+    """A new release of a tool must not block unrelated pull requests."""
+    text = TEMPLATE_CHECKS.read_text()
+    installs = re.findall(r"(?:pip install --quiet|uv tool install) (.+)", text)
+    tools = [tool for line in installs for tool in line.split()]
+    for command in re.findall(r"uvx (.+)", text):
+        tools += re.findall(r"--with (\S+)", command)
+        tools += re.findall(r"\bpytest(?:@\S+)?(?= -)", command)
+    assert len(tools) == 10
+    for tool in tools:
+        assert re.fullmatch(r"[\w-]+(==|@)\d[\w.]*", tool), tool
+
+
 @pytest.mark.parametrize("template", TEMPLATES)
 def test_readme_copy_command_includes_dotfiles(template: str) -> None:
     readme = (ROOT / "README.md").read_text()
