@@ -136,6 +136,89 @@ def test_template_check_jobs_always_report() -> None:
         assert not {"if", "needs", "strategy"} & set(job), job["name"]
 
 
+def unpinned_tools(script: str) -> list[str]:
+    """Return Python tools installed without an exact version.
+
+    A command that uses pip, pipx or uv in a way this function does not know is
+    returned whole, so that a new form cannot go unchecked.
+    """
+    found: list[str] = []
+    for command in re.split(r"\n|&&|\|\|?|;", script.replace("\\\n", " ")):
+        if not re.search(r"\b(pip3?|pipx|uvx?)\b", command):
+            continue
+        install = re.search(r"\b(?:pip3?|pipx|uv tool) install (.+)", command)
+        runner = re.search(r"\b(?:uvx|(?:uv tool|pipx) run) (.+)", command)
+        if install:
+            words = install.group(1).split()
+            tools = [word for word in words if not word.startswith("-")]
+        elif runner:
+            words = re.sub(r"(--with|--from)=", r"\1 ", runner.group(1)).split()
+            tools = []
+            while words and words[0].startswith("-"):
+                if words.pop(0) in {"--with", "--from"}:
+                    tools.append(words.pop(0))
+            if "--from" not in runner.group(1):
+                tools += words[:1]
+        else:
+            tools = []
+        if not tools:
+            found.append(command.strip())
+        found += [
+            tool for tool in tools if not re.fullmatch(r"[\w-]+(==|@)\d[\w.]*", tool)
+        ]
+    return found
+
+
+def test_template_check_tools_are_pinned() -> None:
+    """A new release of a Python tool must not block unrelated pull requests."""
+    jobs = yaml.safe_load(TEMPLATE_CHECKS.read_text())["jobs"].values()
+    scripts = [step["run"] for job in jobs for step in job["steps"] if "run" in step]
+    assert any("uvx " in script for script in scripts)
+    assert [tool for script in scripts for tool in unpinned_tools(script)] == []
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "pip install ruff",
+        "pip install -q ruff==1.0 mypy",
+        "python -m pip install ruff",
+        "pip install \\\n  ruff",
+        "pip install -r requirements.txt",
+        "uv pip install ruff",
+        "uv tool install ruff>=1.0",
+        "pipx install ruff",
+        "pipx run ruff",
+        "uv tool run ruff",
+        "uvx ruff check .",
+        "uvx ruff@latest check .",
+        "uvx --from ruff ruff check .",
+        "uvx --with=ruff pytest@9.2.0",
+        "uvx --with pyyaml pytest@9.2.0",
+        "uv run --with ruff pytest",
+        "uvx pytest@9.2.0 tests && uvx ruff check .",
+        "uvx ruff@1.0 . ; uv tool run mypy",
+    ],
+)
+def test_unpinned_tools_are_found(command: str) -> None:
+    assert unpinned_tools(command)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "pip install --quiet ruff==1.0 mypy==2.0",
+        "uv tool install ruff==1.0",
+        "uvx --with pyyaml==6.0.5 pytest@9.2.0 -n auto tests",
+        "uvx --from ruff==1.0 ruff check .",
+        "pip install ruff==1.0 && pip install mypy==2.0",
+        "sudo apt-get install -y shellcheck",
+    ],
+)
+def test_pinned_tools_are_accepted(command: str) -> None:
+    assert unpinned_tools(command) == []
+
+
 @pytest.mark.parametrize("template", TEMPLATES)
 def test_readme_copy_command_includes_dotfiles(template: str) -> None:
     readme = (ROOT / "README.md").read_text()

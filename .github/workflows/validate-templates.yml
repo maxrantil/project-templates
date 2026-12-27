@@ -43,11 +43,11 @@ jobs:
 
       - name: Install pre-commit and shfmt
         run: |
-          uv tool install pre-commit
+          uv tool install pre-commit==4.7.0
           uv tool install shfmt-py==3.7.0.1
 
       - name: Copy each template and run its checks
-        run: uvx --with pyyaml --with pytest-xdist pytest -v -n auto tests
+        run: uvx --with pyyaml==6.0.5 --with pytest-xdist==3.9.0 pytest@9.2.0 -v -n auto tests
 
   validate-python-template:
     name: Validate Python Template
@@ -62,7 +62,7 @@ jobs:
 
       - name: Install validation tools
         run: |
-          pip install --quiet yamllint tomli pre-commit
+          pip install --quiet yamllint==1.38.0 tomli==2.5.0 pre-commit==4.7.0
           echo "✓ Installed validation tools: yamllint, tomli, pre-commit"
 
       - name: Validate workflow YAML syntax
@@ -129,7 +129,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y shellcheck
-          pip install --quiet yamllint pre-commit
+          pip install --quiet yamllint==1.38.0 pre-commit==4.7.0
           echo "✓ Installed validation tools: shellcheck, yamllint, pre-commit"
 
       - name: Validate workflow YAML syntax
