@@ -1,5 +1,5 @@
 # ABOUTME: Copies each template the way the README says and runs its own checks
-# ABOUTME: Needs git, jq, pre-commit, uv, cargo, cargo-audit and shfmt on PATH
+# ABOUTME: Needs git, jq, pre-commit, yamllint, uv, cargo, cargo-audit and shfmt on PATH
 
 import json
 import os
@@ -145,6 +145,8 @@ def run_check_step(root: Path, job: str, name: str) -> subprocess.CompletedProce
     return run(root, "bash", "-e", "-c", step["run"])
 
 
+YAML_STEP = "Validate workflow YAML syntax"
+CONFIG_STEP = "Validate pre-commit config"
 STANDALONE_STEP = "Check for standalone workflows (should use reusables)"
 DOCS_STEP = "Check all templates have workflow documentation"
 STANDARD_STEP = "Check all templates have standard workflows"
@@ -167,6 +169,14 @@ HEADER_STEP = "Check for ABOUTME headers in workflows"
             "pr-title-check",
             "pre-commit-validation",
             "protect-master",
+        ]
+    ]
+    + [
+        (f"validate-{language}-template", step, f"{language}-project/{file}", content)
+        for language in ["python", "shell", "rust"]
+        for step, file, content in [
+            (YAML_STEP, ".github/workflows/commit-format.yml", "name: [\n"),
+            (CONFIG_STEP, ".pre-commit-config.yaml", "repos: 1\n"),
         ]
     ]
     + [
@@ -194,6 +204,9 @@ def test_template_checks_fail_on_problems(
         workflows = f"{template}/.github/workflows"
         (tmp_path / workflows).parent.mkdir(parents=True)
         run_ok(ROOT, "cp", "-r", workflows, str(tmp_path / workflows))
+        run_ok(
+            ROOT, "cp", f"{template}/.pre-commit-config.yaml", f"{tmp_path}/{template}"
+        )
     result = run_check_step(tmp_path, job, step)
     assert result.returncode == 0, result.stdout
 

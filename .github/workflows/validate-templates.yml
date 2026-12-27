@@ -47,7 +47,7 @@ jobs:
           uv tool install shfmt-py==3.7.0.1
 
       - name: Copy each template and run its checks
-        run: uvx --with pyyaml==6.0.5 --with pytest-xdist==3.9.0 pytest@9.2.0 -v -n auto tests
+        run: uvx --with pyyaml==6.0.5 --with pytest-xdist==3.9.0 --with yamllint==1.38.0 pytest@9.2.0 -v -n auto tests
 
   validate-python-template:
     name: Validate Python Template
@@ -91,9 +91,9 @@ jobs:
         run: |
           echo "Validating pre-commit configuration..."
           cd python-project
-          pre-commit validate-config && \
+          pre-commit validate-config .pre-commit-config.yaml && \
             echo "✓ pre-commit config is valid" || \
-            (echo "❌ ERROR: pre-commit config is invalid" && exit 1)
+            (echo "❌ ERROR: .pre-commit-config.yaml is invalid" && exit 1)
 
       - name: Check for standalone workflows (should use reusables)
         run: |
@@ -154,9 +154,9 @@ jobs:
         run: |
           echo "Validating pre-commit configuration..."
           cd shell-project
-          pre-commit validate-config && \
+          pre-commit validate-config .pre-commit-config.yaml && \
             echo "✓ pre-commit config is valid" || \
-            (echo "❌ ERROR: pre-commit config is invalid" && exit 1)
+            (echo "❌ ERROR: .pre-commit-config.yaml is invalid" && exit 1)
 
       - name: Check for shell scripts in template
         run: |
@@ -235,9 +235,9 @@ jobs:
         run: |
           echo "Validating pre-commit configuration..."
           cd rust-project
-          pre-commit validate-config && \
+          pre-commit validate-config .pre-commit-config.yaml && \
             echo "✓ pre-commit config is valid" || \
-            (echo "❌ ERROR: pre-commit config is invalid" && exit 1)
+            (echo "❌ ERROR: .pre-commit-config.yaml is invalid" && exit 1)
 
       - name: Check for standalone workflows (should use reusables)
         run: |

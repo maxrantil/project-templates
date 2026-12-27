@@ -9,12 +9,13 @@
 
 - `validate-templates.yml` has a `Validate Rust Template` job: YAML style, pre-commit config and shared workflow calls
 - The consistency checks (workflow README, standard workflows, `@master` references, `ABOUTME` headers) cover all three templates, and `secret-scan` is now a standard workflow
+- The pre-commit config check could never fail, because `pre-commit validate-config` checks nothing without a file name. It now names the file in all three jobs
 - `test_template_checks_fail_on_problems` breaks each template in turn and expects the check to fail
 - PR #26 (issue #25) was merged: the checks that only printed a warning now fail
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All 157 passing
+**Tests**: ✅ All 163 passing
 **Branch**: ✅ Clean
 **CI/CD**: ✅ Passing on `master`
 
