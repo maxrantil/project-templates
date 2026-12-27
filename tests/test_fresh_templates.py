@@ -191,6 +191,28 @@ def test_attribution_in_pushed_commits_is_checked(
     assert (ATTRIBUTION_ERROR in output) == blocked, output
 
 
+def test_attribution_hook_compares_with_the_fork_point(hook_project: Path) -> None:
+    """Lines that only the base branch has since removed are not the PR's changes."""
+    skip = {"SKIP": "no-ai-attribution"}
+    notes = hook_project / "NOTES.md"
+    notes.write_text(f"Generated with {BLOCKED_TOOL}\n")
+    run_ok(hook_project, "git", "add", "-A")
+    run_ok(hook_project, "git", "commit", "-m", "chore: initial commit", **skip)
+    run_ok(hook_project, "git", "switch", "-c", "feat/other")
+    (hook_project / "OTHER.md").write_text("Unrelated\n")
+    run_ok(hook_project, "git", "add", "OTHER.md")
+    run_ok(hook_project, "git", "commit", "-m", "feat: add other", **skip)
+    run_ok(hook_project, "git", "switch", "master")
+    notes.write_text("Clean\n")
+    run_ok(hook_project, "git", "add", "NOTES.md")
+    run_ok(hook_project, "git", "commit", "-m", "fix: clean notes", **skip)
+    # pre-commit skips the hook if the changed files are not checked out
+    run_ok(hook_project, "git", "switch", "feat/other")
+    refs = ["--from-ref", "master", "--to-ref", "HEAD"]
+    output = run_ok(hook_project, "pre-commit", "run", "no-ai-attribution", *refs)
+    assert "Skipped" not in output
+
+
 def test_attribution_hook_fails_when_changes_cannot_be_compared(
     hook_project: Path,
 ) -> None:

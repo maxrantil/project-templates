@@ -16,7 +16,7 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ All 99 passing locally
+**Tests**: ✅ All 103 passing locally
 **Branch**: ✅ Clean
 **CI/CD**: See the PR checks
 
@@ -24,7 +24,6 @@
 
 - [x] security-validator: 4/5, code-quality-analyzer: 4/5, test-automation-qa: 4/5; no blocking issues, findings fixed
 - [ ] documentation-knowledge-manager: 4.0/5, below the 4.5 threshold; findings fixed, rescore needed before the PR is marked ready
-- Open: no test catches a two-dot instead of a three-dot range in the attribution hook
 
 ## 🚀 Next Session Priorities
 
