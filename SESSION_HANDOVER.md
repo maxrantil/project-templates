@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-27
 **Issue**: None open; #25 and #27 are closed
-**PR**: #NN - docs: update session handover after the script trials
+**PR**: #29 - docs: update session handover after the script trials
 **Branch**: docs/handover-after-script-trials
 
 ## ✅ Completed Work
