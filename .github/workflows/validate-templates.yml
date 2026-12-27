@@ -5,13 +5,6 @@ name: Validate Templates
 on:
   pull_request:
     branches: [master]
-    paths:
-      - 'python-project/**'
-      - 'shell-project/**'
-      - 'rust-project/**'
-      - 'tests/**'
-      - 'README.md'
-      - '.github/workflows/validate-templates.yml'
   push:
     branches: [master]
     paths:

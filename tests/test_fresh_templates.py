@@ -114,6 +114,14 @@ def protection_config(project: Path) -> dict:
     return json.loads(payload.group(1).replace("$REQUIRED_REVIEWERS", default.group(1)))
 
 
+def test_template_checks_run_on_every_pull_request() -> None:
+    """A required check that is filtered out never reports and blocks the merge."""
+    workflow = ROOT / ".github/workflows/validate-templates.yml"
+    # YAML 1.1 parses the bare key `on` as True.
+    trigger = yaml.safe_load(workflow.read_text())[True]["pull_request"]
+    assert trigger == {"branches": ["master"]}
+
+
 @pytest.mark.parametrize("template", TEMPLATES)
 def test_readme_copy_command_includes_dotfiles(template: str) -> None:
     readme = (ROOT / "README.md").read_text()
