@@ -151,11 +151,16 @@ def test_unusable_python_release_is_an_error(
 
 def test_latest_tag_of_a_repository(tmp_path: Path) -> None:
     def git(*args: str) -> None:
-        identity = ["-c", "user.name=Test", "-c", "user.email=test@example.com"]
-        subprocess.run(["git", *identity, *args], cwd=tmp_path, check=True)
+        settings = [
+            "user.name=Test",
+            "user.email=t@example.com",
+            "core.hooksPath=/dev/null",
+        ]
+        options = [word for setting in settings for word in ("-c", setting)]
+        subprocess.run(["git", *options, *args], cwd=tmp_path, check=True)
 
     git("init", "-q")
-    git("commit", "-q", "--allow-empty", "--no-verify", "-m", "chore: base")
+    git("commit", "-q", "--allow-empty", "-m", "chore: base")
     git("tag", "v1.9.0")
     git("tag", "-a", "v1.10.0", "-m", "annotated")
     git("branch", "v9.9.9")

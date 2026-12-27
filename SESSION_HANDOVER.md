@@ -20,8 +20,8 @@
 ### Agent Validation Status
 
 - [x] security-validator: 4.5/5; its functional finding (an author filter that matched nothing) is fixed
-- [ ] test-automation-qa: first 3.4/5, to be scored again after the added tests
-- [ ] code-quality-analyzer: 4.4/5 for code; documentation first 4.0/5, to be scored again after the corrections
+- [x] test-automation-qa: 4.4/5 (first 3.4/5; the lookup and the issue commands are now tested)
+- [x] code-quality-analyzer: 4.6/5 for code, and 4.6/5 for documentation (first 4.0/5), which it reviewed in place of documentation-knowledge-manager
 
 ## 🚀 Next Session Priorities
 
