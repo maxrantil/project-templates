@@ -327,7 +327,7 @@ After setup, verify everything is configured correctly:
 
 1. Read the job log to find the commit and file
 2. Rotate the secret. It has already been pushed, so treat it as leaked
-3. Delete the branch that contains it, or add the finding's fingerprint to `.gitleaksignore`
+3. Remove the commit from history: rewrite your branch (`git rebase -i`) and force-push, or delete the other branch that contains it. A later commit that removes the secret is not enough. If the commit is already on `master`, or the finding is a false positive, add its fingerprint to `.gitleaksignore`
 4. Re-run the job
 
 The scan catches accidents. A PR can change `.gitleaks.toml` and `.gitleaksignore`, so review those changes, and enable push protection under Settings → Security where available.

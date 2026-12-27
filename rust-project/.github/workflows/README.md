@@ -103,7 +103,7 @@ Per CLAUDE.md, AI/agent attribution must NOT appear in:
 
 - ❌ Commit messages
 - ❌ PR titles/descriptions
-- ❌ Lines added to files (checked by the pre-commit hook, locally and in CI; `docs/`, `.github/` and handoff files are excluded)
+- ❌ Lines added to files: any `Claude` (except `CLAUDE.md`), `Co-authored-by`, `Generated with`, `AI-generated` or `Created by Claude`, checked by the pre-commit hook locally and in CI (`docs/`, `.github/`, `.gitignore`, `.pre-commit-config.yaml` and handoff files are excluded)
 
 ### Blocked Patterns
 
