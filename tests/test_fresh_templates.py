@@ -136,17 +136,84 @@ def test_template_check_jobs_always_report() -> None:
         assert not {"if", "needs", "strategy"} & set(job), job["name"]
 
 
+def unpinned_tools(script: str) -> list[str]:
+    """Return Python tools installed without an exact version.
+
+    A line that uses pip, pipx or uv in a way this function does not know is
+    returned whole, so that a new form cannot go unchecked.
+    """
+    found: list[str] = []
+    for line in script.replace("\\\n", " ").splitlines():
+        if not re.search(r"\b(pip3?|pipx|uvx?)\b", line):
+            continue
+        install = re.search(r"\b(?:pip3?|pipx|uv tool) install (.+)", line)
+        runner = re.search(r"\b(?:uvx|(?:uv tool|pipx) run) (.+)", line)
+        if install:
+            words = install.group(1).split()
+            tools = [word for word in words if not word.startswith("-")]
+        elif runner:
+            words = re.sub(r"(--with|--from)=", r"\1 ", runner.group(1)).split()
+            tools = []
+            while words and words[0].startswith("-"):
+                if words.pop(0) in {"--with", "--from"}:
+                    tools.append(words.pop(0))
+            if "--from" not in runner.group(1):
+                tools += words[:1]
+        else:
+            tools = []
+        if not tools:
+            found.append(line.strip())
+        found += [
+            tool for tool in tools if not re.fullmatch(r"[\w-]+(==|@)\d[\w.]*", tool)
+        ]
+    return found
+
+
 def test_template_check_tools_are_pinned() -> None:
-    """A new release of a tool must not block unrelated pull requests."""
-    text = TEMPLATE_CHECKS.read_text()
-    installs = re.findall(r"(?:pip install --quiet|uv tool install) (.+)", text)
-    tools = [tool for line in installs for tool in line.split()]
-    for command in re.findall(r"uvx (.+)", text):
-        tools += re.findall(r"--with (\S+)", command)
-        tools += re.findall(r"\bpytest(?:@\S+)?(?= -)", command)
-    assert len(tools) == 10
-    for tool in tools:
-        assert re.fullmatch(r"[\w-]+(==|@)\d[\w.]*", tool), tool
+    """A new release of a Python tool must not block unrelated pull requests."""
+    jobs = yaml.safe_load(TEMPLATE_CHECKS.read_text())["jobs"].values()
+    scripts = [step["run"] for job in jobs for step in job["steps"] if "run" in step]
+    assert any("uvx " in script for script in scripts)
+    assert [tool for script in scripts for tool in unpinned_tools(script)] == []
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "pip install ruff",
+        "pip install -q ruff==1.0 mypy",
+        "python -m pip install ruff",
+        "pip install \\\n  ruff",
+        "pip install -r requirements.txt",
+        "uv pip install ruff",
+        "uv tool install ruff>=1.0",
+        "pipx install ruff",
+        "pipx run ruff",
+        "uv tool run ruff",
+        "uvx ruff check .",
+        "uvx ruff@latest check .",
+        "uvx --from ruff ruff check .",
+        "uvx --with=ruff pytest@9.2.0",
+        "uvx --with pyyaml pytest@9.2.0",
+        "uv run --with ruff pytest",
+    ],
+)
+def test_unpinned_tools_are_found(command: str) -> None:
+    assert unpinned_tools(command)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "pip install --quiet ruff==1.0 mypy==2.0",
+        "uv tool install ruff==1.0",
+        "uvx --with pyyaml==6.0.5 pytest@9.2.0 -n auto tests",
+        "uvx --from ruff==1.0 ruff check .",
+        "sudo apt-get install -y shellcheck",
+    ],
+)
+def test_pinned_tools_are_accepted(command: str) -> None:
+    assert unpinned_tools(command) == []
 
 
 @pytest.mark.parametrize("template", TEMPLATES)
