@@ -14,7 +14,9 @@ VERSION = r"\d+(?:\.\d+)+"
 # A pin is (kind, name, version). Names of kind "git" are repository URLs.
 Pin = tuple[str, str, str]
 
-PYTHON_TOOL = re.compile(rf"(?<![\w./-])([A-Za-z][\w.-]*)(?:==|@)({VERSION})(?![\w.])")
+PYTHON_TOOL = re.compile(
+    rf"(?<![\w./-])([A-Za-z][\w.-]*)(?:\[[\w,-]+\])?(?:==|@)({VERSION})(?:\.post\d+)?(?![\w.])"
+)
 GITLEAKS = re.compile(rf"gitleaks-version: *['\"]?({VERSION})")
 ACTION = re.compile(
     rf"uses: *([\w.-]+/[\w.-]+)[^@\s]*@[0-9a-f]{{40}} +# *v?({VERSION})"
@@ -39,7 +41,8 @@ def find_pins(root: Path) -> dict[Pin, list[str]]:
     """Return each pinned version with the files that use it."""
     pins: dict[Pin, list[str]] = {}
     for path in pinned_files(root):
-        text = path.read_text()
+        lines = path.read_text().splitlines()
+        text = "\n".join(line for line in lines if not line.lstrip().startswith("#"))
         found = [("pypi", *match) for match in PYTHON_TOOL.findall(text)]
         found += [
             ("git", f"{GITHUB}/gitleaks/gitleaks", version)
@@ -83,9 +86,10 @@ def latest_version(kind: str, name: str) -> str:
         f"https://pypi.org/pypi/{name}/json", timeout=60
     ) as response:
         version = json.load(response)["info"]["version"]
-    if not re.fullmatch(VERSION, version):
+    release = re.fullmatch(rf"({VERSION})(?:\.post\d+)?", version)
+    if not release:
         raise ValueError(f"Unexpected version of {name}: {version!r}")
-    return version
+    return release.group(1)
 
 
 def report(root: Path, latest: Callable[[str, str], str]) -> str:
@@ -114,7 +118,8 @@ def report(root: Path, latest: Callable[[str, str], str]) -> str:
             "Read the release notes, update the versions in a pull request and let the",
             "template tests run. For an action, change the commit as well as the comment.",
             "",
-            "`check-pinned-versions.yml` updates this issue once a month while it is open.",
+            "`check-pinned-versions.yml` updates this issue once a month while it is open, and",
+            "closes it when all versions are current.",
         ]
     )
 

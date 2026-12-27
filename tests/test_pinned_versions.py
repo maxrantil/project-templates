@@ -2,9 +2,11 @@
 # ABOUTME: Lookups and gh are replaced by stubs, so nothing reaches the network
 
 import importlib.util
+import io
 import json
 import os
 import re
+import runpy
 import subprocess
 from pathlib import Path
 
@@ -52,8 +54,22 @@ def write(root: Path, path: str, text: str) -> None:
             {("git", HOOKS, "5.0.0")},
         ),
         (".github/workflows/a.yml", "uses: actions/checkout@v4", set()),
+        (
+            ".github/workflows/a.yml",
+            "run: pip install coverage[toml]==7.4.0 tool==1.2.0.post1",
+            {("pypi", "coverage", "7.4.0"), ("pypi", "tool", "1.2.0")},
+        ),
+        (".github/workflows/a.yml", "  # run: pip install old==1.0.0", set()),
     ],
-    ids=["python", "gitleaks", "action", "hooks", "major-tag"],
+    ids=[
+        "python",
+        "gitleaks",
+        "action",
+        "hooks",
+        "major-tag",
+        "extras-and-post-release",
+        "comment",
+    ],
 )
 def test_pins_are_found(tmp_path: Path, path: str, text: str, expected: set) -> None:
     write(tmp_path, path, text)
@@ -101,6 +117,72 @@ def test_no_usable_tag_is_an_error() -> None:
         pins.newest_tag("")
 
 
+def stub_pypi(monkeypatch: pytest.MonkeyPatch, version: str) -> list[str]:
+    """Answer every PyPI request with this version and return the requested URLs."""
+    urls: list[str] = []
+
+    def urlopen(url: str, timeout: int) -> io.BytesIO:
+        urls.append(url)
+        return io.BytesIO(json.dumps({"info": {"version": version}}).encode())
+
+    monkeypatch.setattr(pins.urllib.request, "urlopen", urlopen)
+    return urls
+
+
+@pytest.mark.parametrize(
+    ("published", "expected"), [("1.2.3", "1.2.3"), ("1.2.0.post1", "1.2.0")]
+)
+def test_latest_python_release(
+    published: str, expected: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    urls = stub_pypi(monkeypatch, published)
+    assert pins.latest_version("pypi", "tool") == expected
+    assert urls == ["https://pypi.org/pypi/tool/json"]
+
+
+@pytest.mark.parametrize("published", ["2.0.0rc1", "x | y", ""])
+def test_unusable_python_release_is_an_error(
+    published: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub_pypi(monkeypatch, published)
+    with pytest.raises(ValueError, match="Unexpected version"):
+        pins.latest_version("pypi", "tool")
+
+
+def test_latest_tag_of_a_repository(tmp_path: Path) -> None:
+    def git(*args: str) -> None:
+        identity = ["-c", "user.name=Test", "-c", "user.email=test@example.com"]
+        subprocess.run(["git", *identity, *args], cwd=tmp_path, check=True)
+
+    git("init", "-q")
+    git("commit", "-q", "--allow-empty", "--no-verify", "-m", "chore: base")
+    git("tag", "v1.9.0")
+    git("tag", "-a", "v1.10.0", "-m", "annotated")
+    git("branch", "v9.9.9")
+    assert pins.latest_version("git", str(tmp_path)) == "1.10.0"
+
+
+def test_failed_repository_lookup_is_an_error(tmp_path: Path) -> None:
+    with pytest.raises(subprocess.CalledProcessError):
+        pins.latest_version("git", str(tmp_path / "missing"))
+
+
+def test_script_reports_on_this_repository(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def ls_remote(command: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(command, 0, "0\trefs/tags/v9999.0.0\n", "")
+
+    stub_pypi(monkeypatch, "0.0.1")
+    monkeypatch.setattr(subprocess, "run", ls_remote)
+    runpy.run_path(str(SCRIPT), run_name="__main__")
+    output = capsys.readouterr().out
+    assert "| `gitleaks/gitleaks` |" in output
+    assert "`shell-project/.pre-commit-config.yaml`" in output
+    # Newer than the latest release is not behind
+    assert "`pytest`" not in output
+
+
 def test_report_lists_only_outdated_pins(tmp_path: Path) -> None:
     write(
         tmp_path, ".github/workflows/a.yml", "run: pip install old==1.0.0 same==2.0.0"
@@ -131,18 +213,30 @@ for last; do :; done
 if [ "$2" = list ]; then echo "$OPEN_ISSUES" | jq -r "$last"; fi
 """
 TITLE = "chore: update pinned tool versions"
+CREATE = f"issue create --title {TITLE} --body-file {{report}}"
 
 
 @pytest.mark.parametrize(
     ("script", "open_issues", "code", "action"),
     [
-        ("print('| old |')", [], 0, "issue create"),
-        ("print('| old |')", [{"number": 5, "title": "x"}], 0, "issue create"),
-        ("print('| old |')", [{"number": 7, "title": TITLE}], 0, "issue edit 7"),
+        ("print('| old |')", [], 0, CREATE),
+        ("print('| old |')", [{"number": 5, "title": "x"}], 0, CREATE),
+        (
+            "print('| old |')",
+            [{"number": 7, "title": TITLE}],
+            0,
+            "issue edit 7 --body-file {report}",
+        ),
         ("pass", [], 0, None),
+        (
+            "pass",
+            [{"number": 7, "title": TITLE}],
+            0,
+            "issue close 7 --comment All pinned versions are current.",
+        ),
         ("raise SystemExit('lookup failed')", [], 1, None),
     ],
-    ids=["new", "other-issue", "update", "current", "failed"],
+    ids=["new", "other-issue", "update", "current", "close", "failed"],
 )
 def test_workflow_keeps_one_issue(
     tmp_path: Path, script: str, open_issues: list[dict], code: int, action: str | None
@@ -167,13 +261,19 @@ def test_workflow_keeps_one_issue(
         check=False,
     )
     assert result.returncode == code, result.stdout + result.stderr
+    report = tmp_path / "report.md"
     calls = tmp_path / "gh_calls"
-    changes = [
-        call
-        for call in (calls.read_text().splitlines() if calls.exists() else [])
-        if not call.startswith("issue list")
-    ]
-    assert [call.startswith(action or "-") for call in changes] == [True] * bool(action)
+    lines = calls.read_text().splitlines() if calls.exists() else []
+    if code:
+        assert lines == []
+        return
+    # gh finds nothing for `app/github-actions`, so each run would open another issue
+    listing = "issue list --state open --author github-actions[bot] --limit 100 "
+    assert lines[0].startswith(listing)
+    assert lines[1:] == ([action.format(report=report)] if action else [])
+    if script != "pass":
+        assert report.read_text() == "| old |\n"
+        assert (tmp_path / "summary").read_text() == "| old |\n"
 
 
 def test_workflow_can_only_write_issues() -> None:
@@ -181,3 +281,8 @@ def test_workflow_can_only_write_issues() -> None:
     assert workflow["permissions"] == {"contents": "read", "issues": "write"}
     # YAML 1.1 parses the bare key `on` as True.
     assert set(workflow[True]) == {"schedule", "workflow_dispatch"}
+    [schedule] = workflow[True]["schedule"]
+    assert re.fullmatch(r"\d+ \d+ \d+ \* \*", schedule["cron"]), "Not monthly"
+    [job] = workflow["jobs"].values()
+    [step] = [step for step in job["steps"] if "run" in step]
+    assert step["env"] == {"GH_TOKEN": "${{ github.token }}"}

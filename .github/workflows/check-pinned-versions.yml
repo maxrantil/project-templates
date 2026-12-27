@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Compare with the latest releases and update the issue
         env:
@@ -31,15 +33,21 @@ jobs:
           report="$RUNNER_TEMP/report.md"
 
           python3 .github/scripts/check_pinned_versions.py > "$report"
+
+          # Only an issue this workflow opened itself may be changed. Without a search,
+          # gh finds this author as "github-actions[bot]", not as "app/github-actions".
+          number=$(gh issue list --state open --author "github-actions[bot]" --limit 100 \
+            --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+
           if [ ! -s "$report" ]; then
             echo "✓ All pinned versions are current"
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "All pinned versions are current."
+            fi
             exit 0
           fi
-          cat "$report" >> "$GITHUB_STEP_SUMMARY"
 
-          # Only an issue this workflow opened itself may be overwritten
-          number=$(gh issue list --state open --author "app/github-actions" --limit 100 \
-            --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$number" ]; then
             gh issue edit "$number" --body-file "$report"
           else

@@ -164,7 +164,7 @@ The `.github/workflows/validate-templates.yml` workflow runs comprehensive check
 - ✅ Reusable workflow usage verification
 - ✅ Branch reference compliance (@master)
 
-**Fresh Copy and Customization Checks** (everything in `tests/`):
+**Fresh Copy and Customization Checks** (in `tests/`, which also tests the pinned version check):
 
 - ✅ The documented copy command includes dotfiles
 - ✅ The first commit passes the pre-commit hooks
@@ -180,7 +180,7 @@ The `.github/workflows/validate-templates.yml` workflow runs comprehensive check
 
 ### Pinned Versions
 
-`check-pinned-versions.yml` runs on the first day of each month, or by hand from the Actions tab. It compares the versions pinned in the workflows and pre-commit configs of this repository and its templates with the latest releases: Python tools, pre-commit hooks, gitleaks, and actions pinned by commit. If any are behind, it opens an issue that lists them, or updates that issue if it is still open. It does not change any versions.
+`check-pinned-versions.yml` runs on the first day of each month, or by hand from the Actions tab. It compares the versions pinned in the workflows and pre-commit configs of this repository and its templates with the latest releases: Python tools, pre-commit hooks, gitleaks, and actions pinned by commit. If any are behind, it opens an issue that lists them, or updates that issue if it is still open. When everything is current, it closes the issue. It does not change any versions.
 
 GitHub turns off scheduled workflows in a public repository after 60 days without activity. Turn it on again from the Actions tab.
 
