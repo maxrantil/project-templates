@@ -136,6 +136,62 @@ def test_template_check_jobs_always_report() -> None:
         assert not {"if", "needs", "strategy"} & set(job), job["name"]
 
 
+def run_check_step(root: Path, job: str, name: str) -> subprocess.CompletedProcess[str]:
+    """Run one shell step of the template checks in root, as GitHub does."""
+    steps = yaml.safe_load(TEMPLATE_CHECKS.read_text())["jobs"][job]["steps"]
+    [script] = [step["run"] for step in steps if step.get("name") == name]
+    return run(root, "bash", "-e", "-c", script)
+
+
+STANDALONE_STEP = "Check for standalone workflows (should use reusables)"
+STANDARD_STEP = "Check both templates have standard workflows"
+HEADER_STEP = "Check for ABOUTME headers in workflows"
+
+
+@pytest.mark.parametrize(
+    ("job", "step", "workflow", "content"),
+    [
+        (
+            f"validate-{language}-template",
+            STANDALONE_STEP,
+            f"{language}-project/.github/workflows/pr-title-check.yml",
+            "# ABOUTME: Test\njobs:\n  check:\n    runs-on: ubuntu-latest\n",
+        )
+        for language in ["python", "shell"]
+    ]
+    + [
+        (
+            "validate-consistency",
+            step,
+            f"{language}-project/.github/workflows/commit-format.yml",
+            content,
+        )
+        for language in ["python", "shell"]
+        for step, content in [(STANDARD_STEP, None), (HEADER_STEP, "name: Test\n")]
+    ],
+)
+def test_template_checks_fail_on_problems(
+    tmp_path: Path, job: str, step: str, workflow: str, content: str | None
+) -> None:
+    """A check that only prints a warning does not block a merge."""
+    for template in TEMPLATES:
+        workflows = f"{template}/.github/workflows"
+        (tmp_path / workflows).parent.mkdir(parents=True)
+        run_ok(ROOT, "cp", "-r", workflows, str(tmp_path / workflows))
+    result = run_check_step(tmp_path, job, step)
+    assert result.returncode == 0, result.stdout
+
+    if content is None:
+        (tmp_path / workflow).unlink()
+    else:
+        (tmp_path / workflow).write_text(content)
+    result = run_check_step(tmp_path, job, step)
+    assert result.returncode == 1, result.stdout
+    errors = [line for line in result.stdout.splitlines() if "❌ ERROR" in line]
+    assert len(errors) == 1
+    assert Path(workflow).name in errors[0]
+
+
 def unpinned_tools(script: str) -> list[str]:
     """Return Python tools installed without an exact version.
 
