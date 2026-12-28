@@ -20,15 +20,15 @@
 
 ### Agent Validation Status
 
-- [ ] code-quality-analyzer: pending
-- [ ] security-validator: pending
+- [x] code-quality-analyzer: 4.6/5 for code, and 3.9/5 for documentation, to be scored again after the shfmt versions were corrected
+- [x] security-validator: 4.5/5
 - Other agents were not run: only version numbers, one comment and two `cp` options change
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Update shfmt in `shell-quality-reusable.yml` in `maxrantil/.github` first, and then `shfmt-py` here. The shared workflow is used by other repositories, so check their scripts with the new version before changing it
+1. Update shfmt to 3.15.0 in `shell-quality-reusable.yml` in `maxrantil/.github` first, and then pin `shfmt-py==4.3.0` here, which contains that version. There is no shfmt 4: the package has its own version numbers since 4.0.0. The shared workflow is used by other repositories, so check their scripts with the new version before changing it
 2. Start `Check Pinned Versions` by hand afterwards. It closes issue #32 when nothing is behind
 
 **Before running `setup-github-protection.sh` elsewhere:**
@@ -50,7 +50,7 @@
 Read CLAUDE.md to understand our workflow, then update shfmt in maxrantil/.github and after that in this repository (Issue #32: every other pinned version is updated).
 
 **Immediate priority**: A pull request in maxrantil/.github that updates shfmt in shell-quality-reusable.yml (about 1 hour)
-**Context**: Both places must use the same shfmt version, and version 4 may format scripts differently from 3.7.0
+**Context**: Both places must use the same shfmt version. shfmt-py 4.3.0 contains shfmt 3.15.0; it changes no script in the templates, but other repositories have not been checked
 **Reference docs**: SESSION_HANDOVER.md, .github/workflows/validate-templates.yml, Issue #32
 **Ready state**: master clean, all checks passing
 
