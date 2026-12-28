@@ -38,7 +38,7 @@ jobs:
         uses: astral-sh/setup-uv@v7
 
       - name: Install cargo-audit
-        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037  # v2.91.10
+        uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786  # v2.91.11
         with:
           tool: cargo-audit
           fallback: none
@@ -46,6 +46,7 @@ jobs:
       - name: Install pre-commit and shfmt
         run: |
           uv tool install pre-commit==4.7.0
+          # The version that shell-quality-reusable.yml in maxrantil/.github installs. Update both together
           uv tool install shfmt-py==3.7.0.1
 
       - name: Copy each template and run its checks

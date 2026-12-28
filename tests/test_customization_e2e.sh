@@ -66,7 +66,7 @@ printf "\n"
 # =============================================================================
 run_test
 log_info "Test 1: Copying Python template..."
-if cp -r "$PROJECT_ROOT/python-project" "$TEMP_DIR/test-python-project"; then
+if cp -R "$PROJECT_ROOT/python-project" "$TEMP_DIR/test-python-project"; then
   test_pass "Python template copied successfully"
 else
   test_fail "Failed to copy Python template"
@@ -129,7 +129,7 @@ fi
 # =============================================================================
 run_test
 log_info "Test 5: Copying Shell template..."
-if cp -r "$PROJECT_ROOT/shell-project" "$TEMP_DIR/test-shell-project"; then
+if cp -R "$PROJECT_ROOT/shell-project" "$TEMP_DIR/test-shell-project"; then
   test_pass "Shell template copied successfully"
 else
   test_fail "Failed to copy Shell template"
