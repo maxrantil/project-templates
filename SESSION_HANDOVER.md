@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-28
 **Issue**: #32 - chore: update pinned tool versions (closed)
-**PR**: #NN - docs: update session handover after the version updates
+**PR**: #35 - docs: update session handover after the version updates
 **Branch**: docs/handover-after-version-updates
 
 ## ✅ Completed Work
