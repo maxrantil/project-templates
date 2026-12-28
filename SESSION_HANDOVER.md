@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-28
 **Issue**: #38 - chore: update actions/cache in the Rust template
-**PR**: #NN - chore: update actions/cache in the Rust template
+**PR**: #39 - chore: update actions/cache in the Rust template
 **Branch**: chore/issue-38-update-cache
 
 ## ✅ Completed Work
