@@ -20,7 +20,7 @@
 
 ### Agent Validation Status
 
-- [x] code-quality-analyzer: 4.6/5 for code, and 3.9/5 for documentation, to be scored again after the shfmt versions were corrected
+- [x] code-quality-analyzer: 4.7/5 for code, and 4.6/5 for documentation (first 3.9/5), which it reviewed in place of documentation-knowledge-manager
 - [x] security-validator: 4.5/5
 - Other agents were not run: only version numbers, one comment and two `cp` options change
 
