@@ -46,9 +46,9 @@ jobs:
       - name: Install pre-commit and shfmt
         run: |
           uv tool install pre-commit==4.7.0
-          # Contains shfmt 3.7.0, like shell-quality-reusable.yml in maxrantil/.github. Update both
-          # together. From 4.0.0 the package has its own version numbers: 4.3.0 contains shfmt 3.15.0
-          uv tool install shfmt-py==3.7.0.1
+          # Contains shfmt 3.15.0, like shell-quality-reusable.yml in maxrantil/.github. Update both
+          # together. The package has its own version numbers; check with `shfmt --version`
+          uv tool install shfmt-py==4.3.0
 
       - name: Copy each template and run its checks
         run: uvx --with pyyaml==6.0.5 --with pytest-xdist==3.9.0 --with yamllint==1.38.0 pytest@9.2.0 -v -n auto tests
