@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-28
 **Issue**: #32 - chore: update pinned tool versions (stays open for shfmt-py)
-**PR**: #NN - chore: update pinned tool versions
+**PR**: #33 - chore: update pinned tool versions
 **Branch**: chore/issue-32-update-pinned-versions
 
 ## ✅ Completed Work
