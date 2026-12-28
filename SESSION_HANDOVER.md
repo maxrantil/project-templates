@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-28
 **Issue**: #32 - chore: update pinned tool versions
-**PR**: #NN - chore: update shfmt in the template checks
+**PR**: #34 - chore: update shfmt in the template checks
 **Branch**: chore/issue-32-update-shfmt
 
 ## ✅ Completed Work
