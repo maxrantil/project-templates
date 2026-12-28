@@ -19,15 +19,15 @@
 
 ### Agent Validation Status
 
-- [ ] code-quality-analyzer: pending
-- [ ] security-validator: pending
-- Other agents were not run: only the version of one action changes
+- [x] code-quality-analyzer: 4.8/5 for code, and 4.5/5 for documentation, which it reviewed in place of documentation-knowledge-manager
+- [x] security-validator: 4.5/5
+- test-automation-qa was not run: only the version of one action changes, and no test does
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Decide whether to update `actions/checkout` in the reusable workflows in `maxrantil/.github` too. They still use v4 and affect every repository that calls them, so try the change in `github-workflow-test` first
+1. Decide whether to update the actions that target Node.js 20 in the reusable workflows in `maxrantil/.github` too: `actions/checkout@v4`, `actions/cache@v4` and `actions/setup-python@v5`. They affect every repository that calls them, so try the change in `github-workflow-test` first
 2. When `Check Pinned Versions` opens an issue, update the versions it lists; `shfmt-py` changes together with `shell-quality-reusable.yml` in `maxrantil/.github`
 3. Recommended, not decided: leave the unpinned tools as they are until a new release breaks a check: each pin is one more version to keep updated (see the roadmap context)
 
@@ -40,7 +40,7 @@
 **Roadmap Context:**
 
 - Still unpinned, so not covered by the monthly check: the major-version action tags, uv itself, the Rust stable toolchain, ShellCheck from apt, dependencies of the pinned tools, and what the templates themselves install
-- `actions/cache@v4` in the Rust template was not updated. Check whether it gives the same Node.js 20 warning
+- `actions/cache@v4` in the Rust template also targets Node.js 20, so projects made from it still get the warning
 - GitHub turns off scheduled workflows in a public repository after 60 days without activity
 - `REUSABLE_JOB_NAMES` in `tests/test_fresh_templates.py` mirrors job names in `maxrantil/.github` and can drift
 - Existing projects keep their old copies of the hooks and workflows until someone updates them
@@ -48,10 +48,10 @@
 ## 📝 Startup Prompt for Next Session
 
 ```text
-Read CLAUDE.md to understand our workflow, then continue from Issue #36 (actions/checkout v7 in project-templates).
+Read CLAUDE.md to understand our workflow, then continue from Issue #36 completion (project-templates uses actions/checkout v7).
 
-**Immediate priority**: Ask Doctor Hubert whether to update actions/checkout in maxrantil/.github as well (about 1 hour)
-**Context**: The reusable workflows there still use v4, which targets the deprecated Node.js 20
+**Immediate priority**: Ask Doctor Hubert whether to update the actions that target Node.js 20 in maxrantil/.github as well (about 1 hour)
+**Context**: The reusable workflows there still use checkout v4, cache v4 and setup-python v5, so GitHub shows a deprecation warning
 **Reference docs**: SESSION_HANDOVER.md, CLAUDE.md in maxrantil/.github
 **Ready state**: master clean, all checks passing
 
