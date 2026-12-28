@@ -1,0 +1,55 @@
+# ABOUTME: Checks once a month whether pinned tool versions are outdated and keeps one issue listing them
+
+name: Check Pinned Versions
+
+on:
+  schedule:
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-pinned-versions
+
+jobs:
+  check-pinned-versions:
+    name: Check Pinned Versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compare with the latest releases and update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="chore: update pinned tool versions"
+          report="$RUNNER_TEMP/report.md"
+
+          python3 .github/scripts/check_pinned_versions.py > "$report"
+
+          # Only an issue this workflow opened itself may be changed. Without a search,
+          # gh finds this author as "github-actions[bot]", not as "app/github-actions".
+          number=$(gh issue list --state open --author "github-actions[bot]" --limit 100 \
+            --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+
+          if [ ! -s "$report" ]; then
+            echo "✓ All pinned versions are current"
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "All pinned versions are current."
+            fi
+            exit 0
+          fi
+
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file "$report"
+          else
+            gh issue create --title "$title" --body-file "$report"
+          fi
