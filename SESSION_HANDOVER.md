@@ -1,15 +1,15 @@
-# Session Handoff: Issue #32 - All pinned versions updated
+# Session Handoff: Issue #32 - Pinned versions updated and the monthly check proven
 
 **Date**: 2026-12-28
-**Issue**: #32 - chore: update pinned tool versions
-**PR**: #34 - chore: update shfmt in the template checks
-**Branch**: chore/issue-32-update-shfmt
+**Issue**: #32 - chore: update pinned tool versions (closed)
+**PR**: #35 - docs: update session handover after the version updates
+**Branch**: docs/handover-after-version-updates
 
 ## ✅ Completed Work
 
-- `shfmt-py` is pinned to 4.3.0, which contains shfmt 3.15.0. `shell-quality-reusable.yml` in `maxrantil/.github` installs the same version since PR #58 there
 - PR #33 was merged: pre-commit-hooks 6.0.0, shellcheck-py 0.12.0.1, rumdl 0.4.4 and install-action 2.91.11
-- `Check Pinned Versions` finds nothing outdated with these versions
+- PR #34 was merged: `shfmt-py` 4.3.0, which contains shfmt 3.15.0. `shell-quality-reusable.yml` in `maxrantil/.github` installs the same version since PR #58 there
+- `Check Pinned Versions` has now opened, updated and closed issue #32 on GitHub. The merge of PR #34 closed the issue first, because its description said "close" right before the issue number, which GitHub treats as an instruction. The issue was reopened, and [a run started after that](https://github.com/maxrantil/project-templates/actions/runs/52269462973) closed it as `github-actions[bot]`
 
 ## 🎯 Current Project State
 
@@ -19,15 +19,15 @@
 
 ### Agent Validation Status
 
-- [x] code-quality-analyzer: 4.8/5 for code, and 4.5/5 for documentation, which it reviewed in place of documentation-knowledge-manager
-- Other agents were not run: the change is one version number and its comment
+- [x] documentation-knowledge-manager: 4.7/5
+- Other agents were not run: only this document changes
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. After the merge, start `Check Pinned Versions` by hand. It should close issue #32, which has only been tested with a stand-in for `gh` so far
-2. Decide whether to pin the tools that are still unpinned (see the roadmap context)
+1. Nothing is urgent, and there are no open issues. When `Check Pinned Versions` opens an issue, update the versions it lists; `shfmt-py` changes together with `shell-quality-reusable.yml` in `maxrantil/.github`
+2. Recommended, not decided: leave the unpinned tools as they are until a new release breaks a check: each pin is one more version to keep updated (see the roadmap context)
 
 **Before running `setup-github-protection.sh` elsewhere:**
 
@@ -38,6 +38,7 @@
 **Roadmap Context:**
 
 - Still unpinned, so not covered by the monthly check: the major-version action tags, uv itself, the Rust stable toolchain, ShellCheck from apt, dependencies of the pinned tools, and what the templates themselves install
+- GitHub warns that `actions/checkout@v4` targets Node.js 20, which is deprecated, and runs it on Node.js 24 instead. Nothing fails because of it so far
 - GitHub turns off scheduled workflows in a public repository after 60 days without activity
 - `REUSABLE_JOB_NAMES` in `tests/test_fresh_templates.py` mirrors job names in `maxrantil/.github` and can drift
 - Existing projects keep their old copies of the hooks and workflows until someone updates them
@@ -45,14 +46,14 @@
 ## 📝 Startup Prompt for Next Session
 
 ```text
-Read CLAUDE.md to understand our workflow, then confirm that issue #32 is closed (every pinned version is up to date).
+Read CLAUDE.md to understand our workflow, then check for open issues in project-templates (Issue #32 is closed and every pinned version was current on 2026-12-28).
 
-**Immediate priority**: If issue #32 is still open, start Check Pinned Versions by hand (about 5 minutes), then decide whether to pin the tools that are still unpinned, and open an issue if so
+**Immediate priority**: If Check Pinned Versions has opened an issue, update the versions it lists (about 1 hour); otherwise ask Doctor Hubert what comes next
 **Context**: A monthly check opens an issue when pinned versions fall behind and closes it when they are current
 **Reference docs**: SESSION_HANDOVER.md, .github/workflows/check-pinned-versions.yml
 **Ready state**: master clean, all checks passing
 
-**Expected scope**: Issue #32 closed and a decision on the unpinned tools
+**Expected scope**: One issue and its pull request, if there is one
 ```
 
 ## 📚 Key Reference Documents
