@@ -9,7 +9,7 @@
 
 - `shfmt-py` is pinned to 4.3.0, which contains shfmt 3.15.0. `shell-quality-reusable.yml` in `maxrantil/.github` installs the same version since PR #58 there
 - PR #33 was merged: pre-commit-hooks 6.0.0, shellcheck-py 0.12.0.1, rumdl 0.4.4 and install-action 2.91.11
-- `Check Pinned Versions` finds nothing outdated any more
+- `Check Pinned Versions` finds nothing outdated with these versions
 
 ## 🎯 Current Project State
 
@@ -19,7 +19,7 @@
 
 ### Agent Validation Status
 
-- [ ] code-quality-analyzer: pending
+- [x] code-quality-analyzer: 4.8/5 for code, and 4.5/5 for documentation, which it reviewed in place of documentation-knowledge-manager
 - Other agents were not run: the change is one version number and its comment
 
 ## 🚀 Next Session Priorities
@@ -47,12 +47,12 @@
 ```text
 Read CLAUDE.md to understand our workflow, then confirm that issue #32 is closed (every pinned version is up to date).
 
-**Immediate priority**: If issue #32 is still open, start Check Pinned Versions by hand (about 5 minutes), then take the newest open issue
+**Immediate priority**: If issue #32 is still open, start Check Pinned Versions by hand (about 5 minutes), then decide whether to pin the tools that are still unpinned, and open an issue if so
 **Context**: A monthly check opens an issue when pinned versions fall behind and closes it when they are current
 **Reference docs**: SESSION_HANDOVER.md, .github/workflows/check-pinned-versions.yml
 **Ready state**: master clean, all checks passing
 
-**Expected scope**: Issue #32 closed, then one issue and one pull request
+**Expected scope**: Issue #32 closed and a decision on the unpinned tools
 ```
 
 ## 📚 Key Reference Documents
