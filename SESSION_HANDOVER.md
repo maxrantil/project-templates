@@ -19,14 +19,14 @@
 
 ### Agent Validation Status
 
-- [ ] code-quality-analyzer: pending
+- [x] code-quality-analyzer: 4.8/5 for code, and 4.5/5 for documentation, which it reviewed in place of documentation-knowledge-manager
 - Other agents were not run: only the version of one action changes
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Finish the same update in `maxrantil/.github`. PR #60 there updates `actions/checkout`; `github-script@v7`, `setup-python@v5`, `cache@v4` and `setup-terraform@v3` come next. Until both are merged, jobs that call the reusable workflows still show the Node.js 20 warning
+1. Finish the same update in `maxrantil/.github`. PR #60 there updated `actions/checkout`; `github-script`, `setup-python`, `cache` and `setup-terraform` follow in issue #61 there. Until that is merged, some jobs that call the reusable workflows still show the Node.js 20 warning
 2. When `Check Pinned Versions` opens an issue, update the versions it lists; `shfmt-py` changes together with `shell-quality-reusable.yml` in `maxrantil/.github`
 3. Recommended, not decided: leave the unpinned tools as they are until a new release breaks a check: each pin is one more version to keep updated (see the roadmap context)
 
@@ -39,6 +39,7 @@
 **Roadmap Context:**
 
 - Still unpinned, so not covered by the monthly check: the major-version action tags, uv itself, the Rust stable toolchain, ShellCheck from apt, dependencies of the pinned tools, and what the templates themselves install
+- The Rust template does not commit a `Cargo.lock`, and its cache keys depend on that file. A project without one keeps restoring its first cache and never saves a newer one
 - GitHub turns off scheduled workflows in a public repository after 60 days without activity
 - `REUSABLE_JOB_NAMES` in `tests/test_fresh_templates.py` mirrors job names in `maxrantil/.github` and can drift
 - Existing projects keep their old copies of the hooks and workflows until someone updates them
