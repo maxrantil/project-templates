@@ -9,7 +9,7 @@
 
 - PR #33 was merged: pre-commit-hooks 6.0.0, shellcheck-py 0.12.0.1, rumdl 0.4.4 and install-action 2.91.11
 - PR #34 was merged: `shfmt-py` 4.3.0, which contains shfmt 3.15.0. `shell-quality-reusable.yml` in `maxrantil/.github` installs the same version since PR #58 there
-- `Check Pinned Versions` has now opened, updated and closed issue #32 on GitHub. The merge of PR #34 closed the issue first, because its description said "close" right before the issue number, which GitHub treats as an instruction. The issue was reopened, and [the next run](https://github.com/maxrantil/project-templates/actions/runs/52269462973) closed it as `github-actions[bot]`
+- `Check Pinned Versions` has now opened, updated and closed issue #32 on GitHub. The merge of PR #34 closed the issue first, because its description said "close" right before the issue number, which GitHub treats as an instruction. The issue was reopened, and [a run started after that](https://github.com/maxrantil/project-templates/actions/runs/52269462973) closed it as `github-actions[bot]`
 
 ## 🎯 Current Project State
 
@@ -19,7 +19,7 @@
 
 ### Agent Validation Status
 
-- [ ] documentation-knowledge-manager: pending
+- [x] documentation-knowledge-manager: 4.7/5
 - Other agents were not run: only this document changes
 
 ## 🚀 Next Session Priorities
@@ -27,7 +27,7 @@
 **Immediate Next Steps:**
 
 1. Nothing is urgent, and there are no open issues. When `Check Pinned Versions` opens an issue, update the versions it lists; `shfmt-py` changes together with `shell-quality-reusable.yml` in `maxrantil/.github`
-2. Leave the unpinned tools as they are until a new release breaks a check: each pin is one more version to keep updated (see the roadmap context)
+2. Recommended, not decided: leave the unpinned tools as they are until a new release breaks a check: each pin is one more version to keep updated (see the roadmap context)
 
 **Before running `setup-github-protection.sh` elsewhere:**
 
@@ -38,6 +38,7 @@
 **Roadmap Context:**
 
 - Still unpinned, so not covered by the monthly check: the major-version action tags, uv itself, the Rust stable toolchain, ShellCheck from apt, dependencies of the pinned tools, and what the templates themselves install
+- GitHub warns that `actions/checkout@v4` targets Node.js 20, which is deprecated, and runs it on Node.js 24 instead. Nothing fails because of it so far
 - GitHub turns off scheduled workflows in a public repository after 60 days without activity
 - `REUSABLE_JOB_NAMES` in `tests/test_fresh_templates.py` mirrors job names in `maxrantil/.github` and can drift
 - Existing projects keep their old copies of the hooks and workflows until someone updates them
