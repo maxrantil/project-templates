@@ -1,15 +1,17 @@
 # Session Handoff: Issue #38 - actions/cache v6 in the Rust template
 
-**Date**: 2026-12-28
-**Issue**: #38 - chore: update actions/cache in the Rust template
-**PR**: #39 - chore: update actions/cache in the Rust template
-**Branch**: chore/issue-38-update-cache
+**Date**: 2026-12-30
+**Issue**: #38 - chore: update actions/cache in the Rust template (closed)
+**PR**: #39 - chore: update actions/cache in the Rust template (merged)
+**Branch**: master
 
 ## ✅ Completed Work
 
 - All five uses of `actions/cache` in the Rust template moved from v4 to v6, which runs on Node.js 24. No workflow kept in this repository uses an action that targets Node.js 20 any more
 - Both Rust workflows were run twice in `github-workflow-test`: [tests](https://github.com/maxrantil/github-workflow-test/actions/runs/52288492616) and [quality checks](https://github.com/maxrantil/github-workflow-test/actions/runs/52288492570). They saved their caches in the first run and restored them in the second. The caches for the cargo registry and index in `ci.yml` had nothing to save, because the template has no dependencies
 - PR #37 (issue #36) was merged: `actions/checkout` v7
+- The same update is finished in `maxrantil/.github`: PR #60 there updated `actions/checkout`, and PR #62 `github-script`, `setup-python`, `cache` and `setup-terraform`. Projects that call the reusable workflows at `@master` get it automatically
+- PR #64 in `maxrantil/.github` makes the Ansible workflow install the collections listed in a project's `requirements.yml`. `vm-infra` uses it since its PR #142
 
 ## 🎯 Current Project State
 
@@ -26,9 +28,8 @@
 
 **Immediate Next Steps:**
 
-1. Finish the same update in `maxrantil/.github`. PR #60 there updated `actions/checkout`; `github-script`, `setup-python`, `cache` and `setup-terraform` follow in issue #61 there. Until that is merged, some jobs that call the reusable workflows still show the Node.js 20 warning
-2. When `Check Pinned Versions` opens an issue, update the versions it lists; `shfmt-py` changes together with `shell-quality-reusable.yml` in `maxrantil/.github`
-3. Recommended, not decided: leave the unpinned tools as they are until a new release breaks a check: each pin is one more version to keep updated (see the roadmap context)
+1. When `Check Pinned Versions` opens an issue, update the versions it lists; `shfmt-py` changes together with `shell-quality-reusable.yml` in `maxrantil/.github`
+2. Recommended, not decided: leave the unpinned tools as they are until a new release breaks a check: each pin is one more version to keep updated (see the roadmap context)
 
 **Before running `setup-github-protection.sh` elsewhere:**
 
@@ -49,12 +50,12 @@
 ```text
 Read CLAUDE.md to understand our workflow, then continue from Issue #38 completion (the Rust template uses actions/cache v6).
 
-**Immediate priority**: Check that maxrantil/.github no longer uses actions that target Node.js 20, and finish that update if it does (about 1 hour)
-**Context**: The workflows kept in project-templates are done; the reusable workflows they call are updated in maxrantil/.github
-**Reference docs**: SESSION_HANDOVER.md, newest session handoff in maxrantil/.github
+**Immediate priority**: None is open. If `Check Pinned Versions` has opened an issue, update the versions it lists (about 1 hour)
+**Context**: The workflows in project-templates and the reusable workflows in maxrantil/.github no longer use actions that target Node.js 20
+**Reference docs**: SESSION_HANDOVER.md, .github/scripts/check_pinned_versions.py
 **Ready state**: master clean, all checks passing
 
-**Expected scope**: No Node.js 20 warnings left in a pull request in project-templates
+**Expected scope**: The listed versions updated, or the next task Doctor Hubert chooses
 ```
 
 ## 📚 Key Reference Documents
